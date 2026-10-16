@@ -1,0 +1,71 @@
+---
+import type { Tool } from '../site';
+
+interface Props { tool: Tool }
+const { tool } = Astro.props;
+---
+<div class="install" data-install>
+  {tool.install.length > 1 && (
+    <div class="install-tabs" role="radiogroup" aria-label={`Install ${tool.slug} with`}>
+      {tool.install.map((o, i) => (
+        <button type="button" role="radio" aria-checked={i === 0 ? 'true' : 'false'} data-opt={i}>{o.label}</button>
+      ))}
+    </div>
+  )}
+  {tool.install.map((o, i) => (
+    <div class:list={['install-cmd', { 'is-on': i === 0 }]} data-cmd={i}>
+      <p class="install-label">{o.label}</p>
+      <pre data-ui><code>{o.cmd}</code></pre>
+      <button type="button" class="copy" aria-label={`Copy the ${o.label} command`}>Copy</button>
+    </div>
+  ))}
+</div>
+
+<style>
+  .install { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; width: 100%; max-width: 560px; }
+  .install-tabs { display: none; gap: 3px; flex-wrap: wrap; }
+  :global(.js) .install-tabs { display: flex; }
+  .install-tabs button {
+    min-height: 44px; padding: 0 16px; border: 0; background: transparent; color: var(--muted); cursor: pointer; font-weight: 500;
+    font-size: var(--step-small); transition: color var(--t-hover) ease, background-color var(--t-hover) ease, transform var(--t-press) var(--ease-out);
+  }
+  .install-tabs button:active { transform: scale(0.97); }
+  .install-tabs [aria-checked='true'] { background: var(--surface); color: var(--ink); border-radius: 8px 8px 0 0; }
+  @media (hover: hover) and (pointer: fine) { .install-tabs button:hover { color: var(--ink); } }
+  .install-cmd { display: flex; align-items: center; flex-wrap: wrap; background: var(--surface); border-radius: 8px; }
+  :global(.js) .install-cmd:not(.is-on) { display: none; }
+  .install-label { flex-basis: 100%; font-size: var(--step-small); color: #9a9cb8; padding: 10px 16px 0; }
+  :global(.js) .install-label { display: none; }
+  pre { flex: 1; min-width: 0; margin: 0; padding: 16px; font-size: 13.5px; line-height: 1.6; overflow-x: auto; white-space: pre; color: var(--ink); }
+  .copy {
+    display: none; flex: none; margin: 8px; align-self: flex-start; min-height: 36px; padding: 0 14px; border: 0; border-radius: 6px; cursor: pointer;
+    background: var(--accent); color: var(--accent-ink); font-weight: 600; font-size: var(--step-small);
+    transition: transform var(--t-press) var(--ease-out), background-color var(--t-hover) ease;
+  }
+  :global(.js) .copy { display: block; }
+  .copy:active { transform: scale(0.96); }
+  @media (hover: hover) and (pointer: fine) { .copy:hover { background: var(--accent-strong); } }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-install]').forEach((box) => {
+    const opts = box.querySelectorAll<HTMLButtonElement>('[data-opt]');
+    opts.forEach((b) =>
+      b.addEventListener('click', () => {
+        opts.forEach((o) => o.setAttribute('aria-checked', String(o === b)));
+        box.querySelectorAll<HTMLElement>('[data-cmd]').forEach((c) => c.classList.toggle('is-on', c.dataset.cmd === b.dataset.opt));
+      }),
+    );
+    box.querySelectorAll<HTMLButtonElement>('.copy').forEach((b) =>
+      b.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(b.parentElement!.querySelector('code')!.textContent!);
+          b.textContent = 'Copied';
+        } catch {
+          b.textContent = 'Select it';
+        }
+        setTimeout(() => (b.textContent = 'Copy'), 1600);
+      }),
+    );
+  });
+</script>

@@ -1,0 +1,6 @@
+// Cloudflare deploys the built site as static files; there is no server code.
+{
+  "name": "m314-dev",
+  "compatibility_date": "2026-09-01",
+  "assets": { "directory": "./dist" }
+}
