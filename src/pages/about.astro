@@ -1,155 +1,115 @@
 ---
 import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
-import { owner, PI_PATH } from '../site';
-import frameAbout from '../assets/film/tos-577.jpg';
+import { owner } from '../site';
+import { art } from '../art';
 ---
 <Base title="About: m314" description="The multimedia systems engineer behind the m314 tools: what I work on, what comes next, and how to hire me or sponsor the tools.">
-  <svg width="0" height="0" aria-hidden="true" style="position:absolute">
-    <clipPath id="pi-clip" clipPathUnits="objectBoundingBox">
-      <path transform="scale(0.0083333 0.01)" d={PI_PATH} />
-    </clipPath>
-  </svg>
-
-  <section class="about" aria-labelledby="about-title">
-    <div class="about-panel on-light">
-      <h1 id="about-title" data-reveal>Multimedia systems engineer</h1>
-      <figure class="about-pic">
-        <Image src={frameAbout} widths={[600, 1100]} sizes="(max-width: 760px) 86vw, 38vw" class="pi-mask"
-          alt="A frame from Tears of Steel inside the π shape: an old man beside a giant robot on a cobbled street" />
-        <figcaption>Tears of Steel, downloaded with m314dl.</figcaption>
-      </figure>
-      <div class="about-text">
-        <div data-reveal>
-          <h2>What I work on</h2>
-          <p>
-            Streaming video: HLS, DASH and CMAF, CENC and cbcs decryption, live packaging, and lining audio up with
-            text. The tools on this site are that work, in the open.
-          </p>
-        </div>
-        <div data-reveal style="--i:1">
-          <h2>What comes next</h2>
-          <p>
-            Further down the stack: C and C++, the FFmpeg libraries, how a codec compresses a frame, and real-time media
-            over RTP and WebRTC. Those projects will land here too.
-          </p>
-        </div>
-        <div data-reveal style="--i:2">
-          <h2>Looking for a team</h2>
-          <p>
-            I'm {owner.name}, and I want to work as a multimedia systems or video streaming engineer, remote.{owner.cv && ' My CV has the details.'} I
-            answer at <a class="link-under" href={`mailto:${owner.email}`}>{owner.email}</a>.
-          </p>
-        </div>
+  <section class="about wrap" aria-labelledby="about-title">
+    <div class="about-head">
+      <div>
+        <h1 id="about-title" data-rise>Multimedia systems engineer</h1>
+        <p class="about-line" data-rise style="--i:1">I’m {owner.name}. I build software for streaming video, and I’m looking for a remote team to do it with.</p>
+      </div>
+      <Image class="about-art bob" src={art.hero} widths={[400, 800]} sizes="(max-width: 860px) 60vw, 380px" alt="" loading="eager" />
+    </div>
+    <div class="blocks">
+      <div class="block card" data-reveal>
+        <Image class="block-art" src={art.dl} widths={[180, 360]} sizes="150px" alt="" />
+        <h2>What I work on</h2>
+        <p>
+          Streaming video: HLS, DASH and CMAF, CENC and cbcs decryption, live packaging, and lining audio up with
+          text. The projects on this site are that work, some of it in the open and some of it for sale.
+        </p>
+      </div>
+      <div class="block card" data-reveal style="--i:1">
+        <Image class="block-art" src={art.api} widths={[180, 360]} sizes="150px" alt="" />
+        <h2>What comes next</h2>
+        <p>
+          Further down the stack: C and C++, the FFmpeg libraries, how a codec compresses a frame, and real-time media
+          over RTP and WebRTC. Those projects will land here too.
+        </p>
+      </div>
+      <div class="block card lime" data-reveal style="--i:2">
+        <Image class="block-art" src={art.ss} widths={[180, 360]} sizes="150px" alt="" />
+        <h2>Looking for a team</h2>
+        <p>
+          I want to work as a multimedia systems or video streaming engineer, remote.{owner.cv && ' My CV has the details.'} I
+          answer at <a class="link" href={`mailto:${owner.email}`}>{owner.email}</a>.
+        </p>
         {(owner.cv || owner.linkedin) && (
-          <p class="about-actions" data-reveal style="--i:3">
-            {owner.cv && <a class="button" href={owner.cv}>Read my CV</a>}
-            {owner.linkedin && <a class="link-under" href={owner.linkedin}>LinkedIn</a>}
+          <p class="actions">
+            {owner.cv && <a class="btn" href={owner.cv}>Read my CV</a>}
+            {owner.linkedin && <a class="link" href={owner.linkedin}>LinkedIn</a>}
           </p>
         )}
       </div>
     </div>
   </section>
 
-  <section id="work" class="work" aria-labelledby="work-title">
-    <form class="coupon" data-mailto={owner.email}>
-      <div class="coupon-left">
+  <section id="work" class="work wrap" aria-labelledby="work-title">
+    <form class="form card" data-mailto={owner.email}>
+      <div class="form-side">
+        <Image class="plane" src={art.mail} widths={[280, 560]} sizes="240px" alt="" />
         <h2 id="work-title" data-reveal>Work with me</h2>
         <p data-reveal style="--i:1">
           Contract work, support for a team that runs m314dl or m314ss, or a hire. The form opens your email app with
           everything filled in.
-          {owner.sponsor && <>If the tools save you time, you can also <a class="link-under" href={owner.sponsor}>sponsor them on GitHub</a>.</>}
+          {owner.sponsor && <>If the tools save you time, you can also <a class="link" href={owner.sponsor}>sponsor them on GitHub</a>.</>}
         </p>
       </div>
-      <div class="perf" aria-hidden="true"></div>
-      <div class="coupon-right" data-reveal style="--i:2">
-        <label class="sr-only" for="w-name">Your name</label>
-        <input id="w-name" name="name" autocomplete="name" placeholder="Your name" required />
-        <label class="sr-only" for="w-email">Your email</label>
-        <input id="w-email" name="email" type="email" autocomplete="email" placeholder="Your email" required />
-        <label class="sr-only" for="w-company">Company</label>
-        <input id="w-company" name="company" autocomplete="organization" placeholder="Company (optional)" />
-        <label class="sr-only" for="w-need">What do you need?</label>
-        <input id="w-need" name="need" placeholder="What do you need?" required />
-        <button type="submit">Write the email</button>
+      <div class="fields" data-reveal style="--i:2">
+        <label for="w-name">Your name</label>
+        <input id="w-name" name="name" autocomplete="name" required />
+        <label for="w-email">Your email</label>
+        <input id="w-email" name="email" type="email" autocomplete="email" required />
+        <label for="w-company">Company, if any</label>
+        <input id="w-company" name="company" autocomplete="organization" />
+        <label for="w-need">What do you need?</label>
+        <textarea id="w-need" name="need" rows="4" required></textarea>
+        <p><button class="btn" type="submit">Write the email</button></p>
       </div>
     </form>
   </section>
 </Base>
 
 <style>
-  /* about: inset panel, π-masked picture cropped by the panel edge */
-  .about { padding: 104px var(--margin) 0; }
-  .about-panel {
-    position: relative; overflow: hidden; background: var(--paper); color: var(--paper-ink); border-radius: var(--radius);
-    display: grid; grid-template-columns: 1fr minmax(300px, 34%); column-gap: 56px; padding: 56px;
-  }
-  .about h1 { font-size: var(--step-display); color: var(--bg); grid-column: 1 / -1; margin-bottom: 56px; }
-  .about-pic { grid-column: 1; grid-row: 2 / span 2; align-self: end; width: min(44vw, 640px); margin-bottom: -8vw; margin-top: 0; }
-  .pi-mask { width: 100%; height: auto; aspect-ratio: 120 / 100; object-fit: cover; clip-path: url(#pi-clip); }
-  .about-pic figcaption { font-size: var(--step-small); color: var(--paper-muted); position: absolute; right: 56px; bottom: 24px; }
-  .about-text { grid-column: 2; grid-row: 2 / span 2; display: grid; gap: 56px; align-content: start; }
-  .about-text h2 { font-size: var(--step-lead); margin-bottom: 12px; letter-spacing: -0.02em; }
-  .about-actions { display: flex; align-items: center; gap: 24px; }
-  @media (max-width: 899px) {
-    .about { padding: 88px 10px 0; }
-    .about-panel { display: flex; flex-direction: column; padding: 32px 20px 0; min-height: 0; gap: 40px; }
-    .about h1 { font-size: var(--step-head); margin-bottom: 0; }
-    .about-text { gap: 36px; }
-    .about-pic { order: 3; width: 86vw; margin: 0 auto -18vw; display: flex; flex-direction: column-reverse; }
-    .about-pic figcaption { position: static; margin: 0 0 8px; }
+  .about-head { display: grid; grid-template-columns: 1.3fr 0.7fr; align-items: center; gap: 32px; padding-block: 24px 8px; }
+  .about h1 { font-size: var(--step-display); }
+  .about-line { margin-top: 20px; font-size: var(--step-lead); line-height: 1.35; color: var(--soft); max-width: 30em; }
+  .about-art { width: 100%; height: auto; filter: var(--glow); }
+  .blocks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; margin-top: 56px; }
+  .block { background: var(--cream); color: var(--ink); padding: 28px; display: grid; gap: 14px; align-content: start; }
+  .block.lime { background: var(--lime); }
+  .block-art { width: 150px; height: auto; transition: transform 400ms var(--ease-back); }
+  @media (hover: hover) and (pointer: fine) { .block:hover .block-art { transform: translateY(-6px) rotate(-5deg); } }
+  .block h2 { font-size: var(--step-lead); letter-spacing: -0.02em; }
+  .block .link:hover { color: var(--blue); }
+  .actions { display: flex; align-items: center; gap: 16px; }
+  @media (max-width: 860px) {
+    .about-head { grid-template-columns: 1fr; }
+    .about-art { order: -1; width: min(60%, 280px); }
+    .blocks { grid-template-columns: 1fr; }
   }
 
-  /* the coupon */
-  .work { margin-top: var(--gap-section); padding: 0 var(--margin); }
-  .coupon {
-    --notch: 14px; border-radius: var(--radius);
-    position: relative; overflow: hidden; width: min(100%, calc(100% * 10 / 12)); margin: 0 auto;
-    background: var(--accent); color: var(--accent-ink);
-    display: grid; grid-template-columns: 46% 5px 1fr; min-height: clamp(420px, 38vw, 520px);
-  }
-  .coupon-left { padding: 48px; display: flex; flex-direction: column; justify-content: space-between; gap: 32px; }
-  .coupon h2 { font-size: var(--step-head); }
-  .coupon-left p { font-size: var(--step-body); max-width: 40ch; }
-  .perf { position: relative; border-left: 5px dotted var(--bg); margin: 28px 0; }
-  /* the notches: ground-coloured circles where the perforation meets the edges */
-  .perf::before, .perf::after {
-    content: ''; position: absolute; left: calc(-2.5px - var(--notch)); width: calc(var(--notch) * 2); height: calc(var(--notch) * 2);
-    border-radius: 50%; background: var(--bg);
-  }
-  .perf::before { top: calc(-28px - var(--notch)); }
-  .perf::after { bottom: calc(-28px - var(--notch)); }
-  .coupon-right { padding: 48px; display: grid; gap: 10px; align-content: center; }
-  .coupon input {
-    height: 52px; border: 0; background: #ecfcc8; color: var(--accent-ink); padding: 0 16px; font-size: var(--step-body); width: 100%;
-  }
-  .coupon input::placeholder { color: #4d5a33; }
-  .coupon input:focus-visible { outline: 3px solid var(--accent-ink); outline-offset: 0; }
-  .coupon button {
-    height: 56px; border: 0; background: var(--accent-ink); color: var(--ink); font-weight: 600; cursor: pointer; font-size: var(--step-body);
-    transition: transform var(--t-press) var(--ease-out), background-color var(--t-hover) ease;
-  }
-  .coupon button:active { transform: scale(0.98); }
-  .coupon button:focus-visible { outline: 3px solid var(--accent-ink); outline-offset: 3px; }
-  @media (hover: hover) and (pointer: fine) { .coupon button:hover { background: #2b2b2b; } }
-  @media (max-width: 760px) {
-    .work { padding: 0 12px; }
-    .coupon {
-      width: 100%; grid-template-columns: 1fr; grid-template-rows: auto 5px auto;
-    }
-    .coupon-left, .coupon-right { padding: 28px 20px; }
-    .perf { border-left: 0; border-top: 5px dotted var(--bg); margin: 0 24px; }
-    .perf::before, .perf::after { top: calc(-2.5px - var(--notch)); bottom: auto; }
-    .perf::before { left: calc(-24px - var(--notch)); }
-    .perf::after { left: auto; right: calc(-24px - var(--notch)); }
-    .coupon input { height: 54px; }
-    .coupon button { height: 54px; }
-  }
+  /* work with me: a cream form card */
+  .work { margin-top: var(--gap-section); }
+  .form { background: var(--cream); color: var(--ink); display: grid; grid-template-columns: 1fr 1.2fr; gap: clamp(24px, 5vw, 64px); padding: clamp(24px, 4vw, 56px); }
+  .form-side { display: grid; gap: 16px; align-content: start; }
+  .form h2 { font-size: var(--step-head); }
+  .plane { width: clamp(160px, 18vw, 240px); height: auto; }
+  .fields { display: grid; gap: 8px; }
+  .fields label { font-size: var(--step-small); font-weight: 700; margin-top: 8px; }
+  .fields input, .fields textarea { width: 100%; border: 0; border-radius: 12px; background: #e6ead9; color: var(--ink); padding: 12px 14px; font-size: var(--step-body); }
+  .fields input { height: 52px; }
+  .fields input:focus-visible, .fields textarea:focus-visible { outline: 3px solid var(--blue); outline-offset: 0; background: var(--white); }
+  .fields p { margin-top: 16px; }
+  @media (max-width: 760px) { .form { grid-template-columns: 1fr; } }
 </style>
 
 <script>
-  // the coupon writes an email instead of posting anywhere
-  const form = document.querySelector<HTMLFormElement>('.coupon')!;
+  // the form writes an email instead of posting anywhere
+  const form = document.querySelector<HTMLFormElement>('.form')!;
   form.addEventListener('submit', (e) => {
     e.preventDefault();
     const f = new FormData(form);

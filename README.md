@@ -17,5 +17,10 @@ Owner details and links (name, CV, LinkedIn, sponsor) live in `src/site.ts`; an 
 `src/content/blog/*.md` with `title`, `description` and `date` in the front matter; the Writing link
 appears once one is published.
 
-The m314ss chart and numbers on the home page come from a real run on Tears of Steel, saved in
-`src/data/m314ss-run.json`.
+Projects, free and paid, are listed in `src/site.ts`; a paid one needs `kind: 'paid'`, a `price` and a `buy`
+link, and shows in the project list and under "For sale" in the store. The frames on the site are cut from three Blender open films
+that m314dl downloaded; they live in `src/assets/frames` and are picked in `src/frames.ts`.
+
+The subtitle check on the home page and the m314ss page re-runs m314ss v0.1.0's offset search in the browser
+(`src/check.ts`, a line-for-line port) on the speech onsets and cue starts m314ss found in Sintel, saved in
+`src/data/m314ss-sintel.json`. `node src/check.test.mjs` checks the port against what the Go library returned.

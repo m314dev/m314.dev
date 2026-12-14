@@ -1,529 +1,308 @@
 ---
 import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
-import ToolSection from '../components/ToolSection.astro';
-import PiChar from '../components/PiChar.astro';
-import { tools, stats, org } from '../site';
-import run from '../data/m314ss-run.json';
-import frameSynced from '../assets/film/tos-sub-519.jpg';
-import frameCue from '../assets/film/tos-sub-39.jpg';
-import frameClose from '../assets/film/tos-412.jpg';
-import frameBridge from '../assets/film/tos-37.jpg';
-import frameLab from '../assets/film/tos-367.jpg';
-import frameRobot from '../assets/film/tos-517.jpg';
+import Badges from '../components/Badges.astro';
+import Check from '../components/Check.astro';
+import { projects, owner, stats } from '../site';
+import { art } from '../art';
+import { frames } from '../frames';
 
-const s = await stats;
-const [dl, ss, sa] = tools;
+const dl = projects.find((p) => p.slug === 'm314dl')!;
+const ss = projects.find((p) => p.slug === 'm314ss')!;
+const open = projects.filter((p) => p.kind === 'open');
+const paid = projects.filter((p) => p.kind === 'paid');
+const { version: dlVersion } = (await stats)['m314dl'] ?? {};
 
-// What each tool's card shows: its character and a few lines of its real output.
-const cards = [
-  {
-    tool: dl,
-    out: `$ m314dl -sv 'res=1680:for=best' -sa best -o tos.mp4 https://demo.unified-streaming.com/k8s/features/stable/video/tears-of-steel/tears-of-steel.ism/.mpd
-selected: video_eng=2200000.1.4 video 1680x750 2200kbps avc1.640028 [en]
-selected: audio_eng=128002.0.1 audio 128kbps mp4a.40.2 [en]
-100.0% | 370/370 segs | 194.6MiB | 2.3MiB/s
-done: tos.mp4`,
-  },
-  {
-    tool: ss,
-    out: `$ m314ss -srt tos_en.srt -video tos.mp4
-${run.right.cli}
-$ m314ss -srt sintel_en.srt -video tos.mp4
-${run.wrong.cli}`,
-  },
-  {
-    tool: sa,
-    out: `q := subapi.Query{TMDBID: 1396, Season: 1, Episode: 1}
-cands, err := src.Find(ctx, q)
-srt, err := c.Fetch(ctx)
-// one SRT, even from a season pack`,
-  },
+// the toolbox grid: how many of 12 columns each card takes, in order
+const spans = [7, 5, 6, 6, 5, 7];
+const services = [
+  { name: 'Support', note: 'For a team running m314dl or m314ss in production.', price: 'Quote', href: '/about#work', action: 'Ask' },
+  { name: 'Contract work', note: 'Streaming, packaging and subtitle work, to your brief.', price: 'Quote', href: '/about#work', action: 'Ask' },
 ];
-
-// The offset search, drawn from the real run (0.5 s bins, best rate per bin).
-const W = 248, H = 140, TOP = 50;
-const y = (rate: number) => H - 6 - (rate / TOP) * (H - 18);
-const line = (c: number[]) => c.map((r, i) => `${((i / (c.length - 1)) * W).toFixed(1)},${y(r).toFixed(1)}`).join(' ');
-const peak = (c: number[]) => {
-  const i = c.indexOf(Math.max(...c));
-  return { x: (i / (c.length - 1)) * W, y: y(c[i]), off: -120 + i * 0.5 };
-};
-const curves = (['right', 'wrong'] as const).map((k) => ({ key: k, ...run[k], points: line(run[k].curve), peak: peak(run[k].curve) }));
-const tick = (t: number) => ((t / run.duration) * W).toFixed(1);
-const mins = `${Math.floor(run.duration / 60)}:${String(Math.round(run.duration % 60)).padStart(2, '0')}`; // taste-skill-ignore: a running time, 12:14
-
-// From m314dl's README: seconds to download, decrypt and mux, best of three.
-const bench = [
-  { name: 'HLS TS', m: 0.95, vsd: 1.6, re: 1.12 },
-  { name: 'HLS fMP4', m: 0.96, vsd: 1.62, re: 1.08 },
-  { name: 'DASH clear', m: 0.91, vsd: 1.85, re: 1.45 },
-  { name: 'DASH CENC', m: 0.98, vsd: 1.95, re: 2.69 },
-  { name: 'DASH cbcs', m: 0.99, vsd: 1.88, re: 1.82 },
-];
-const slowest = Math.max(...bench.flatMap((b) => [b.m, b.vsd, b.re]));
-const bars = (b: (typeof bench)[number]) => [
-  { who: 'm314dl', k: 'm', t: b.m },
-  { who: 'vsd 0.5.0', k: 'v', t: b.vsd },
-  { who: 'N_m3u8DL-RE 0.6.0', k: 'n', t: b.re },
-];
-
-// four-point sparkles around the hero: x, y (percent), size (px), delay (s)
-const sparkles = [[56, 18, 34, 0], [93, 12, 22, 0.8], [62, 74, 18, 1.6], [96, 64, 28, 0.4], [70, 40, 14, 1.2]];
-const SPARK = 'M12 0C13 8 16 11 24 12 16 13 13 16 12 24 11 16 8 13 0 12 8 11 11 8 12 0Z';
 ---
 <Base
-  title="m314: open-source video tools"
-  description="Open-source tools for streaming video and subtitles: m314dl downloads HLS and DASH with native CENC decryption, m314ss checks a subtitle against the video's audio, subapi talks to SubDL and OpenSubtitles."
+  title="m314: video and subtitle software by Mohamed"
+  description="Mohamed's software for streaming video and subtitles: m314dl downloads and decrypts HLS and DASH, m314ss checks a subtitle against the audio, subapi talks to SubDL and OpenSubtitles. Open source, or for sale."
 >
-  <section class="hero" aria-labelledby="hero-title">
-    <div class="glow" aria-hidden="true"></div>
-    {sparkles.map(([x, yy, sz, d]) => (
-      <svg class="spark" viewBox="0 0 24 24" aria-hidden="true" style={`left:${x}%;top:${yy}%;width:${sz}px;animation-delay:${d}s`}><path d={SPARK} /></svg>
-    ))}
-    <div class="hero-copy">
-      <h1 id="hero-title" class="lines">
-        <span class="line"><span data-line style="--i:0">Open-source</span></span>
-        <span class="line"><span data-line style="--i:1">video tools</span></span>
-      </h1>
-      <p data-rise style="--i:2">
-        For streaming video, decryption and subtitle timing. Each one is documented, MIT licensed and tested on real
-        streams.
+  <section class="hero wrap" aria-labelledby="hero-title">
+    <div class="hero-text">
+      <h1 id="hero-title" data-rise>Tools for video and subtitles</h1>
+      <p class="hero-line" data-rise style="--i:1">
+        I’m {owner.name}. I make software that downloads streams, decrypts them and lines their subtitles up with
+        speech. Most of it is open source; some of it will be for sale.
       </p>
-      <p class="hero-actions" data-rise style="--i:3">
-        <a class="button" href="#m314dl">Get m314dl</a>
-        <a class="link-under" href="#tools">See all three tools</a>
+      <p class="actions" data-rise style="--i:2">
+        <a class="btn" href="#tools">See the tools</a>
+        <a class="btn ghost" href="#check">Try m314ss live</a>
       </p>
     </div>
-    <div class="crew">
-      <PiChar kind="ss" class="crew-ss" />
-      <PiChar kind="api" class="crew-api" />
-      <PiChar kind="dl" class="crew-dl" />
+    <div class="hero-art" aria-hidden="true">
+      <span class="spark s1"></span><span class="spark s2"></span><span class="spark s3"></span>
+      <Image class="bob" src={art.hero} widths={[480, 900]} sizes="(max-width: 860px) 80vw, 520px" alt="" loading="eager" />
     </div>
   </section>
 
-  <section id="tools" class="tools" aria-labelledby="tools-title">
-    <div class="tools-head">
-      <h2 id="tools-title" data-reveal>Pick a tool</h2>
-      <p data-reveal style="--i:1">Download a stream, check its subtitles, fetch more. Three tools, all open source.</p>
-    </div>
-    <div class="tgrid">
-      {cards.map((c, i) => (
-        <a class:list={['tcard', `tcard-${c.tool.char}`]} href={`#${c.tool.slug}`} style={`--tc:var(--c-${c.tool.char});--i:${i}`} data-reveal>
-          <div class="tcard-art" aria-hidden="true">
-            <pre class="tcard-out">{c.out}</pre>
-            <PiChar kind={c.tool.char} class="tcard-char" />
-          </div>
-          <div class="tcard-body">
-            <h3 class="tname">{c.tool.slug}</h3>
-            <p class="badges">
-              {s[c.tool.slug]?.stars != null && <span class="badge">★ {s[c.tool.slug].stars}</span>}
-              <span class="badge tag">{c.tool.tag}</span>
-              {s[c.tool.slug]?.version && <span class="badge ver">{s[c.tool.slug].version}</span>}
-            </p>
-            <p class="tcard-line">{c.tool.short}</p>
-          </div>
-        </a>
-      ))}
-    </div>
-  </section>
-
-  <ToolSection tool={dl} {...s.m314dl}>
-    <video class="object-media" src="/media/tos-scope.mp4" poster="/media/tos-scope-poster.jpg" width="1280" height="512"
-      muted loop playsinline preload="metadata" aria-label="Six seconds of Tears of Steel, from the file m314dl downloaded"></video>
-    <pre class="term" data-ui><span class="dim">$</span> m314dl -sv 'res=1680:for=best' -sa best -o tos.mp4 https://demo.unified-streaming.com/k8s/features/stable/video/tears-of-steel/tears-of-steel.ism/.mpd
-selected: video_eng=2200000.1.4 video 1680x750 2200kbps avc1.640028 [en] (video_eng=2200000)
-selected: audio_eng=128002.0.1 audio 128kbps mp4a.40.2 [en] (audio_eng=128002)
-100.0% | 370/370 segs | 194.6MiB | 2.3MiB/s
-done: tos.mp4</pre>
-  </ToolSection>
-
-  <section class="band" aria-label="Where the numbers come from">
-    <p data-reveal>
-      Every number on this page comes from a real run: the seconds below, the film, and the two subtitle files.
-    </p>
-  </section>
-  <div class="band-legs">
-    <span aria-hidden="true"></span><span aria-hidden="true"></span>
-    <Image class="strip s1" src={frameBridge} widths={[480]} sizes="20vw" alt="Tears of Steel, as m314dl saved it: Thom and Celia argue on a bridge over a canal" />
-    <Image class="strip s2" src={frameLab} widths={[640]} sizes="24vw" alt="Tears of Steel: a man with a glowing eye implant beside a woman holding a camera rig" />
-    <Image class="strip s3" src={frameRobot} widths={[480]} sizes="20vw" alt="Tears of Steel: Thom on a canal bridge beside a giant robot" />
-  </div>
-
-  <section class="bench" aria-labelledby="bench-title">
-    <div class="bench-head">
-      <h2 id="bench-title" data-reveal>Faster in every case</h2>
-      <p data-reveal style="--i:1">
-        Seconds for each tool to download, decrypt and mux the same 5-minute 1080p stream, best of three. Shorter is
-        better. The harness is in{' '}<a class="link-under" href="https://github.com/m314dev/m314dl/tree/HEAD/bench">bench/</a>,
-        so you can run it on your own machine.
-      </p>
-      <p class="bench-key" data-reveal style="--i:2">
-        <span class="key key-m">m314dl</span> <span class="key key-v">vsd 0.5.0</span> <span class="key key-n">N_m3u8DL-RE 0.6.0</span>
-      </p>
-    </div>
-    <ul class="bench-rows">
-      {bench.map((b, i) => (
-        <li data-reveal style={`--i:${i}`}>
-          <h3 class="bench-case">{b.name}</h3>
-          <div class="bench-bars">
-            {bars(b).map((r) => (
-              <p class={`bar bar-${r.k}`} style={`--w:${((r.t / slowest) * 100).toFixed(1)}%`}>
-                <span class="bar-fill" aria-hidden="true"></span>
-                <span class="bar-t"><span class="sr-only">{r.who}: </span>{r.t.toFixed(2)} s</span>
-              </p>
-            ))}
-          </div>
-        </li>
-      ))}
-    </ul>
-  </section>
-
-  <ToolSection tool={ss} {...s.m314ss} flip>
-    <Image class="object-media" src={frameSynced} widths={[640, 1100]} sizes="(max-width: 899px) 90vw, 45vw"
-      alt="A frame from Tears of Steel with the line “The world’s changed, Celia...” after m314ss moved the subtitle 0.35 seconds" />
-    <pre class="term" data-ui><span class="dim">$</span> m314ss -srt tos_en.srt -video tos.mp4 -o tos_en.synced.srt
-{run.right.cli}
-<span class="dim">$</span> m314ss -srt sintel_en.srt -video tos.mp4 -o /dev/null
-{run.wrong.cli}</pre>
-  </ToolSection>
-
-  <section id="how" class="how" data-pick="right" aria-labelledby="how-title">
-    <div class="field f1">
-      <h2 id="how-title" class="how-title">How m314ss decides</h2>
-      <div class="card" data-ui data-reveal>
-        <p class="card-head">tos_en.srt <span class="dim">· {run.right.cues} cues</span></p>
-        <pre class="srt">1
-00:00:23,000 --> 00:00:24,500
-You're a jerk, Thom.
-
-2
-00:00:25,000 --> 00:00:27,000
-Look Celia, we have to follow
-our passions;</pre>
-        <p class="card-note">From Wikimedia Commons. Nobody has checked it against this cut of the film.</p>
+  <section class="featured wrap" aria-label="Featured">
+    <article class="feat" data-reveal>
+      <div class="feat-media card">
+        <video src="/media/tos-scope.mp4" poster="/media/tos-scope-poster.jpg" width="1280" height="512" muted loop playsinline autoplay preload="metadata"
+          aria-label="Six seconds of Tears of Steel, from the file m314dl downloaded"></video>
+        <Image class="feat-char" src={art.dl} widths={[240, 480]} sizes="200px" alt="The m314dl character: a film reel hugging a big brass key" />
+        <p class="chip">Tears of Steel, downloaded with m314dl</p>
       </div>
-      <p class="clause">First the subtitle arrives, timing unchecked.</p>
-    </div>
-
-    <div class="field f2">
-      <div class="card" data-ui data-reveal style="--i:1">
-        <p class="card-head">tos.mp4 <span class="dim">· {mins} of audio</span></p>
-        <Image class="card-frame top" src={frameClose} widths={[300, 560]} sizes="248px"
-          alt="Celia in close-up, one of the film's speaking scenes" />
-        <svg class="ticks" viewBox={`0 0 ${W} 58`} role="img" aria-label={`${run.onsets} speech onsets and ${run.right.cues} cue starts across the film`}>
-          {run.onsetTimes.map((t) => <rect x={tick(t)} y="4" width="1" height="20" class="tick-speech" />)}
-          {run.cueStarts.map((t) => <rect x={tick(t)} y="34" width="1" height="20" class="tick-cue" />)}
-        </svg>
-        <p class="tick-legend"><span class="key-speech">speech starts</span> <span class="key-cue">cue starts</span></p>
-        <p class="card-big">{run.onsets}</p>
-        <p class="card-note">places where someone starts talking, found in the audio. The subtitle has {run.right.cues} cue starts to line up against them.</p>
+      <div class="feat-text">
+        <h2 class="feat-title">Grab the stream</h2>
+        <Badges p={dl} />
+        <p>{dl.line}</p>
+        <p class="actions"><a class="btn" href="/m314dl">Get m314dl</a>{dlVersion && <span class="ver">{dlVersion}</span>}</p>
       </div>
-      <p class="clause">Then it finds where speech starts.</p>
-    </div>
+    </article>
 
-    <div class="field f3">
-      <div class="card" data-ui data-reveal style="--i:2">
-        <p class="card-head">offset search <span class="dim">· −120 s to +120 s</span></p>
-        <div class="switch" role="radiogroup" aria-label="Subtitle to test">
-          <button type="button" role="radio" aria-checked="true" data-set="right">Its own</button>
-          <button type="button" role="radio" aria-checked="false" data-set="wrong">Sintel's</button>
+    <article class="feat flip" data-reveal>
+      <div class="feat-text">
+        <h2 class="feat-title">Listen first, then sync</h2>
+        <Badges p={ss} />
+        <p>{ss.line}</p>
+        <p class="actions"><a class="btn" href="#check">Try it live</a><a class="link" href="/m314ss">Read the docs</a></p>
+      </div>
+      <div class="feat-media card" data-ui>
+        <Image class="feat-still" src={frames['ss-sintel-0211'].img} widths={[640, 1280]} sizes="(max-width: 860px) 90vw, 560px" alt={frames['ss-sintel-0211'].alt} />
+        <pre class="term feat-term"><span class="dim">$</span> m314ss -srt sintel_en.srt -video sintel.mp4
+<span class="ok">sintel_en.synced.srt  (sigma 7.1, -0.10s)</span></pre>
+        <Image class="feat-char" src={art.ss} widths={[240, 480]} sizes="200px" alt="The m314ss character: an owl in headphones, listening" />
+      </div>
+    </article>
+  </section>
+
+  <section id="tools" class="tools wrap" aria-labelledby="tools-title">
+    <h2 id="tools-title" class="sec-title" data-reveal>The toolbox</h2>
+    <p class="sec-line" data-reveal style="--i:1">Everything you need to pull video off the web and get its subtitles right. All of it from the command line or Go.</p>
+    <div class="grid">
+      {projects.map((p, i) => (
+        <article class="tool card" style={`--span:${spans[i % spans.length]}`} data-reveal>
+          <div class="tool-in">
+          <div class="tool-face">
+            {p.art && art[p.art] && <Image class="tool-art" src={art[p.art]} widths={[200, 400]} sizes="160px" alt="" />}
+            <h3 class="nameart"><a href={p.kind === 'paid' && p.buy ? p.buy : `/${p.slug}`}>{p.slug}</a></h3>
+            <Badges p={p} />
+            <p>{p.short}.</p>
+          </div>
+          <div class="tool-code" aria-hidden="true">
+            {p.slug === 'm314dl' && <pre class="term"><span class="dim">$</span> m314dl -o sintel.mp4 https://storage.googleapis.com/shaka-demo-assets/sintel-mp4-only/dash.mpd
+selected: 26.10.5 video 1280x546 2622kbps avc1.4d401f (26)
+selected: 12.11.0 audio 132kbps mp4a.40.2 [en] (12)
+100.0% | 456/456 segs | 291.7MiB | 1.0MiB/s
+<span class="ok">done: sintel.mp4 (291.7MiB, 2m17s at 2.1MiB/s)</span></pre>}
+            {p.slug === 'm314ss' && <pre class="term"><span class="dim">$</span> m314ss -srt sintel_ru.srt -video sintel.mp4
+<span class="ok">sintel_ru.synced.srt  (sigma 7.1, -0.10s)</span></pre>}
+            {p.slug === 'subapi' && <pre class="term">cands, err := src.Find(ctx, q)
+<span class="dim">// candidates only; nothing</span>
+<span class="dim">// downloaded yet</span>
+srt, err := cands[0].Fetch(ctx)</pre>}
+          </div>
+          </div>
+        </article>
+      ))}
+      <article class="tool card store-card" style={`--span:${spans[projects.length % spans.length]}`} data-reveal>
+        <div class="tool-face">
+          <Image class="tool-art" src={art.store} widths={[200, 400]} sizes="160px" alt="" />
+          <h3 class="nameart"><a href="#store">the store</a></h3>
+          <p class="badges"><span class="price">Free today</span><span class="pair"><span>Paid</span><span>Coming</span></span></p>
+          <p>The tools above are free. Products for sale will be listed here, beside them.</p>
         </div>
-        <svg class="chart" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Share of cue starts that land on speech at each offset">
-          {curves.map((c) => (
-            <g data-curve={c.key}>
-              <line x1="0" x2={W} y1={y(c.baseline)} y2={y(c.baseline)} class="base" />
-              <polyline points={c.points} class="curve" />
-              <circle cx={c.peak.x} cy={c.peak.y} r="3.5" class="peak" />
-            </g>
+      </article>
+    </div>
+  </section>
+
+  <section class="numbers wrap" aria-labelledby="numbers-title">
+    <h2 id="numbers-title" class="sec-title center" data-reveal>Measured, not promised.</h2>
+    <p class="sec-line center" data-reveal style="--i:1">m314dl against vsd 0.5.0 and N_m3u8DL-RE 0.6.0, best of three runs on one machine. The harness is in the repo.</p>
+    <ul class="stats" role="list">
+      <li data-reveal style="--i:1"><strong>0.98 s</strong><span>to download, decrypt and mux a five-minute DASH CENC stream</span></li>
+      <li data-reveal style="--i:2"><strong>1.7 GB/s</strong><span>of CENC decryption on one thread, before the network is involved</span></li>
+      <li data-reveal style="--i:3"><strong>5 of 5</strong><span>benchmark cases where m314dl finished first</span></li>
+    </ul>
+    <p class="center" data-reveal><a class="link" href="/m314dl#benchmarks">See the benchmark table</a></p>
+  </section>
+
+  <Check />
+
+  <section id="store" class="store wrap" aria-labelledby="store-title">
+    <div class="store-head">
+      <Image class="store-art bob" src={art.store} widths={[240, 480]} sizes="200px" alt="The store character: a lime shopping bag" />
+      <div>
+        <h2 id="store-title" class="sec-title" data-reveal>The store</h2>
+        <p class="sec-line" data-reveal style="--i:1">What it costs. The open-source tools are free for good; paid products and paid help sit beside them.</p>
+      </div>
+    </div>
+    <div class="menu card" data-reveal>
+      {paid.length > 0 && (
+        <div class="group">
+          <h3>For sale</h3>
+          {paid.map((p) => (
+            <div class="row"><div><a class="row-name" href={p.buy ?? `/${p.slug}`}>{p.slug}</a><p>{p.short}. {p.terms}.</p></div><span class="price">{p.price}</span><a class="btn small" href={p.buy ?? `/${p.slug}`}>Buy</a></div>
           ))}
-        </svg>
-        {curves.map((c) => (
-          <p class="chart-read" data-curve={c.key}>
-            Best: <strong>{c.offset > 0 ? '+' : '−'}{Math.abs(c.offset).toFixed(2)} s</strong>, {c.key === 'right' ? 'one sharp spike' : 'one of several bumps'}. The dashed line is chance, {c.baseline}%.
-          </p>
+        </div>
+      )}
+      <div class="group">
+        <h3>Open source, MIT</h3>
+        {open.map((p) => (
+          <div class="row"><div><a class="row-name" href={`/${p.slug}`}>{p.slug}</a><p>{p.short}.</p></div><span class="price">{p.price}</span><a class="btn small" href={`/${p.slug}`}>Get it</a></div>
         ))}
       </div>
-      <p class="clause">Then it tries every offset.</p>
-    </div>
-
-    <div class="field f4">
-      <div class="card" data-ui data-reveal style="--i:3">
-        <div data-curve="right">
-          <p class="card-head">verdict <span class="dim">· its own subtitle</span></p>
-          <p class="card-big">Match</p>
-          <ul class="gates">
-            <li>sigma {run.right.sigma} <span class="dim">(needs 5)</span></li>
-            <li>lift {run.right.lift} points <span class="dim">(needs 5)</span></li>
-            <li>shift {run.right.correction}</li>
-          </ul>
-          <Image class="card-frame" src={frameCue} widths={[300, 520]} sizes="228px"
-            alt="The cue “I'm freaked out! I have nightmares that I'm being chased...” on screen after the shift" />
-        </div>
-        <div data-curve="wrong">
-          <p class="card-head">verdict <span class="dim">· Sintel's subtitle</span></p>
-          <p class="card-big">No match</p>
-          <ul class="gates">
-            <li>sigma {run.wrong.sigma} <span class="dim">(needs 5)</span></li>
-            <li>lift {run.wrong.lift} points <span class="dim">(needs 5)</span></li>
-          </ul>
-          <p class="card-note">Lift alone would have let this one through. The spread of the whole search is what rejects it, and nothing gets written.</p>
-        </div>
+      <div class="group">
+        <h3>On request</h3>
+        {services.map((s) => (
+          <div class="row"><div><a class="row-name" href={s.href}>{s.name}</a><p>{s.note}</p></div><span class="price">{s.price}</span><a class="btn small" href={s.href}>{s.action}</a></div>
+        ))}
       </div>
-      <p class="clause">Last, one offset stands out, or none does.</p>
     </div>
   </section>
 
-  <ToolSection tool={sa} {...s.subapi}>
-    <pre class="term code" data-ui><span class="dim">// one query, two sites; nothing downloads until Fetch</span>
-sources := []subapi.Source{"{"}
-    &subapi.SubDL{"{"}APIKey: subdlKey{"}"},
-    &subapi.OpenSubtitles{"{"}APIKey: osKey, UserAgent: "myapp v1.0"{"}"},
-{"}"}
-q := subapi.Query{"{"}TMDBID: 1396, Season: 1, Episode: 1, Lang: "ar"{"}"}
-
-for _, src := range sources {"{"}
-    cands, err := src.Find(ctx, q)
-    if err != nil {"{"} continue {"}"}
-    for _, c := range cands {"{"}
-        srt, err := c.Fetch(ctx) <span class="dim">// one SRT, even from a season pack</span>
-        if err == nil {"{"} fmt.Println(c.Source, c.Release, len(srt)) {"}"}
-    {"}"}
-{"}"}</pre>
-  </ToolSection>
-
-  <section class="open" aria-labelledby="open-title">
-    <h2 id="open-title" data-reveal>Open source, all of it</h2>
-    <p data-reveal style="--i:1">
-      Every tool here is MIT licensed, with its tests and its benchmark harness in the repo. Use it, fork it, send a fix.
+  <section class="love wrap" aria-labelledby="love-title">
+    <h2 id="love-title" class="sec-title center" data-reveal>Open source, first.</h2>
+    <p class="sec-line center" data-reveal style="--i:1">
+      m314dl, m314ss and subapi are MIT licensed: read the code, change it, ship it. The paid products will sit beside
+      them, not in place of them.
     </p>
   </section>
 
-  <section class="close" aria-label="Follow and contact">
-    <div class="close-col" data-reveal>
-      <h2>Star a repo</h2>
-      <p>New releases land on GitHub first. Star a tool to hear about them, or open an issue when a stream or a subtitle trips it up.</p>
-      <a class="button lime" href={org}>m314 on GitHub</a>
-    </div>
-    <div class="close-col" data-reveal style="--i:1">
-      <h2>Let’s talk</h2>
-      <p>Hiring for video, or running m314dl or m314ss in production and need a hand? I answer every email.</p>
-      <a class="button" href="/about">About me</a>
+  <section class="talk wrap" aria-label="Contact">
+    <form class="talk-form" data-mailto={owner.email} data-reveal>
+      <h2 class="sec-title">Work with me</h2>
+      <p>Contract work, support for your team, or a hire. This opens your email app with everything filled in.</p>
+      <label class="sr-only" for="t-name">Your name</label>
+      <input id="t-name" name="name" autocomplete="name" placeholder="Your name" required />
+      <label class="sr-only" for="t-email">Your email</label>
+      <input id="t-email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required />
+      <label class="sr-only" for="t-need">What do you need?</label>
+      <input id="t-need" name="need" placeholder="What do you need?" required />
+      <p><button class="btn" type="submit">Write the email</button></p>
+    </form>
+    <div class="talk-hello" data-reveal style="--i:1">
+      <Image class="plane" src={art.mail} widths={[280, 560]} sizes="260px" alt="A paper plane character in a blue scarf" />
+      <h2 class="sec-title">Say hello</h2>
+      <p>A question about a tool, a bug, an idea? Write to <a class="link" href={`mailto:${owner.email}`}>{owner.email}</a> or open an issue on <a class="link" href="https://github.com/m314dev">GitHub</a>. I answer every email.</p>
     </div>
   </section>
 </Base>
 
 <style>
-  /* hero: a glow, sparkles and the three characters */
-  .hero {
-    position: relative; overflow: hidden; min-height: 100svh;
-    display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--margin); align-items: center;
-    padding: 120px var(--margin) 72px;
-  }
-  .glow {
-    position: absolute; inset: 0; pointer-events: none;
-    background:
-      radial-gradient(34% 42% at 74% 38%, #dafa9c99, transparent 70%),
-      radial-gradient(30% 38% at 92% 72%, #ff6b4aa6, transparent 70%),
-      radial-gradient(28% 36% at 60% 82%, #9ad7ffa6, transparent 70%),
-      radial-gradient(40% 50% at 86% 10%, #ffffff40, transparent 70%); /* taste-skill-ignore: Charm-style glow, asked for by the owner */
-    filter: blur(24px);
-  }
-  .spark { position: absolute; height: auto; fill: #fff; pointer-events: none; }
-  .hero-copy { position: relative; grid-column: 1 / span 7; display: grid; gap: 28px; justify-items: start; z-index: 1; }
-  .hero h1 { font-size: var(--step-display); line-height: 0.95; }
-  .hero p { font-size: var(--step-lead); max-width: 30ch; line-height: 1.35; }
-  .hero .hero-actions { display: flex; align-items: center; gap: 28px; flex-wrap: wrap; font-size: var(--step-body); max-width: none; }
-  .lines .line { display: block; overflow: hidden; padding-bottom: 0.1em; margin-bottom: -0.1em; }
-  .lines [data-line] { display: block; }
-  .crew { position: relative; grid-column: 8 / -1; aspect-ratio: 1 / 1; z-index: 1; }
-  .crew :global(.pichar) { position: absolute; }
-  .crew :global(.crew-dl) { width: 64%; left: 18%; bottom: 0; --tilt: -2deg; }
-  .crew :global(.crew-ss) { width: 50%; left: -4%; top: 6%; --tilt: -6deg; transform: rotate(-6deg); }
-  .crew :global(.crew-api) { width: 50%; right: -4%; top: 0; --tilt: 6deg; transform: rotate(6deg); }
+  /* hero: words left, the glossy π floating right among sparks */
+  .hero { display: grid; grid-template-columns: 1.1fr 1fr; align-items: center; gap: 24px; padding-block: 32px 40px; }
+  .hero h1 { font-size: var(--step-display); }
+  .hero-line { margin-top: 22px; max-width: 34em; font-size: var(--step-lead); line-height: 1.35; color: var(--soft); }
+  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 18px; margin-top: 28px; }
+  .hero-art { position: relative; }
+  .hero-art :global(img) { width: 100%; height: auto; filter: var(--glow); }
+  .spark { position: absolute; width: 34px; height: 34px; background: var(--white); clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%); }
+  .s1 { top: 2%; left: 8%; } .s2 { top: 18%; right: 0; width: 22px; height: 22px; } .s3 { bottom: 10%; left: 0; width: 18px; height: 18px; background: var(--lime); }
   @media (prefers-reduced-motion: no-preference) {
-    :global(.js) .lines [data-line] { transform: translateY(105%); animation: line-up 900ms var(--ease-out) forwards; animation-delay: calc(var(--i) * 110ms + 150ms); }
-    .crew :global(.pichar) { animation: bob 4.2s var(--ease-in-out) infinite; }
-    .crew :global(.crew-ss) { animation-delay: -1.4s; }
-    .crew :global(.crew-api) { animation-delay: -2.8s; }
-    .spark { animation: twinkle 3.2s var(--ease-in-out) infinite; }
+    .spark { animation: twinkle 3.2s ease-in-out infinite; }
+    .s2 { animation-delay: 1.1s; } .s3 { animation-delay: 2s; }
   }
-  @media (max-width: 899px) {
-    .hero { min-height: 0; display: block; padding-top: 104px; }
-    .hero-copy { gap: 20px; }
-    .crew { width: min(100%, 460px); margin: 40px auto 0; }
+  @media (max-width: 860px) {
+    .hero { grid-template-columns: 1fr; padding-top: 8px; }
+    .hero-art { order: -1; width: min(78%, 380px); margin-inline: auto; }
   }
 
-  /* the tools, one card each: character and real output above, name and badges below */
-  .tools { padding: var(--gap-section) var(--margin) 0; }
-  .tools-head { display: grid; gap: 14px; margin-bottom: 40px; }
-  .tools-head h2 { font-size: var(--step-head); }
-  .tools-head p { font-size: var(--step-lead); max-width: 40ch; line-height: 1.35; }
-  .tgrid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 24px; }
-  .tcard {
-    grid-column: span 6; display: flex; flex-direction: column; text-decoration: none;
-    background: var(--paper); color: var(--paper-ink); border-radius: var(--radius); overflow: hidden;
-    box-shadow: 8px 8px 0 var(--tc); /* taste-skill-ignore: sticker shadow on the tool cards, asked for by the owner */
-    transition: transform var(--t-ui) var(--ease-out), box-shadow var(--t-ui) var(--ease-out);
-  }
-  .tcard-dl { grid-column: 1 / -1; flex-direction: row; }
-  .tcard-art {
-    position: relative; min-height: 240px; overflow: hidden;
-    background: radial-gradient(46% 70% at 20% 62%, color-mix(in srgb, var(--tc) 34%, transparent), transparent 75%), var(--surface); /* taste-skill-ignore: a glow behind each character, Charm-style */
-  }
-  .tcard-dl .tcard-art { flex: 0 0 62%; min-height: 340px; }
-  .tcard-out {
-    position: absolute; top: 50%; transform: translateY(-50%); left: 40%; right: 0; margin: 0; color: #e8e8f0; font-size: 13px; line-height: 1.75;
-    white-space: pre; overflow: hidden;
-  }
-  .tcard :global(.tcard-char) { position: absolute; left: 5%; bottom: 10%; width: 30%; }
-  .tcard-dl :global(.tcard-char) { width: 26%; left: 6%; }
-  .tcard-body { padding: 22px 24px 26px; display: grid; gap: 12px; align-content: start; }
-  .tcard-dl .tcard-body { align-content: center; padding: 40px; }
-  /* on cream the name is dark and the tool's colour becomes the sticker shadow, so it stays readable */
-  .tcard .tname { font-size: clamp(2.25rem, 1.6rem + 2vw, 3.25rem); color: var(--paper-ink); -webkit-text-stroke: 0; text-shadow: 0.06em 0.06em 0 var(--tc); }
-  .tcard-dl .tname { font-size: var(--step-head); }
-  .tcard-line { font-size: var(--step-body); }
-  .tcard :global(.pichar) { transition: transform var(--t-ui) var(--ease-out); }
-  .tcard:active { transform: translate(2px, 2px); box-shadow: 4px 4px 0 var(--tc); }
-  @media (hover: hover) and (pointer: fine) {
-    .tcard:hover { transform: translate(-3px, -3px); box-shadow: 12px 12px 0 var(--tc); }
-    .tcard:hover :global(.pichar) { transform: translateY(-8px) rotate(-4deg); }
-  }
-  @media (max-width: 899px) {
-    .spark { display: none; }
-    .tcard-out { top: 20px; transform: none; left: 20px; font-size: 12px; }
-    .tcard :global(.tcard-char), .tcard-dl :global(.tcard-char) { width: 42%; left: auto; right: 6%; bottom: 8%; }
-    .tcard, .tcard-dl { grid-column: 1 / -1; flex-direction: column; }
-    .tcard-dl .tcard-art { flex: none; min-height: 260px; }
-    .tcard-dl .tcard-body { padding: 22px 24px 26px; }
+  /* featured: two big rows, media and words, the second mirrored */
+  .featured { display: grid; gap: clamp(56px, 8vw, 96px); margin-top: 40px; }
+  .feat { display: grid; grid-template-columns: 1.15fr 1fr; align-items: center; gap: clamp(28px, 4vw, 56px); }
+  .feat.flip { grid-template-columns: 1fr 1.15fr; }
+  .feat-media { position: relative; aspect-ratio: 16 / 10; background: var(--coal); overflow: visible; }
+  .feat-media video { width: 100%; height: 100%; object-fit: cover; border-radius: var(--radius); }
+  .feat-still { width: 100%; height: 100%; object-fit: cover; border-radius: var(--radius); }
+  .feat-term { position: absolute; left: 16px; top: 16px; right: 16px; background: rgba(15, 15, 15, 0.82); }
+  .feat-char { position: absolute; right: -18px; bottom: -34px; width: clamp(130px, 16vw, 200px); height: auto; filter: drop-shadow(0 16px 18px rgba(0, 0, 0, 0.4)); transition: transform 400ms var(--ease-back); }
+  .flip .feat-char { right: auto; left: -56px; }
+  @media (hover: hover) and (pointer: fine) { .feat:hover .feat-char { transform: translateY(-10px) rotate(-4deg); } }
+  .chip { position: absolute; left: 16px; top: 16px; padding: 6px 12px; border-radius: 999px; background: rgba(15, 15, 15, 0.75); font-size: var(--step-small); font-weight: 600; }
+  .feat-title { font-family: var(--face); font-size: var(--step-head); margin-bottom: 16px; }
+  .feat-text > p:not(.badges):not(.actions) { margin-top: 16px; color: var(--soft); max-width: 32em; }
+  .ver { font-size: var(--step-small); color: var(--soft); }
+  @media (max-width: 860px) {
+    .feat, .feat.flip { grid-template-columns: 1fr; }
+    .feat.flip .feat-media { order: -1; }
+    .feat-char { right: 8px; }
+    .feat-term { position: static; margin-top: 12px; }
+    .feat-media:has(.feat-term) { aspect-ratio: auto; background: transparent; }
+    .feat-media:has(.feat-term) .feat-char { display: none; }
   }
 
-  /* the tools' real output, set in their own terminal windows */
-  .term {
-    margin: 0; background: var(--surface); color: var(--ink); padding: 14px 16px; font-size: var(--step-small); line-height: 1.55;
-    white-space: pre; overflow: hidden; text-overflow: ellipsis;
-  }
-  .term.code { line-height: 1.6; padding: 18px 20px; }
-  .dim { color: #9a9cb8; }
-  .object-media { width: 100%; height: auto; aspect-ratio: 2.5 / 1; object-fit: cover; }
+  /* section headings */
+  .sec-title { font-size: var(--step-head); }
+  .sec-line { margin-top: 16px; max-width: 30em; color: var(--soft); font-size: var(--step-lead); line-height: 1.35; }
+  .center { text-align: center; margin-inline: auto; }
 
-  /* the bar of the π, full width, legs below */
-  .band { margin-top: var(--gap-section); background: var(--accent); color: var(--accent-ink); padding: clamp(56px, 8vw, 120px) var(--margin); }
-  .band p { font-family: var(--loud); font-weight: 800; font-size: var(--step-lead); max-width: 30ch; line-height: 1.2; letter-spacing: -0.01em; }
-  .band-legs { position: relative; height: clamp(80px, 12vw, 180px); }
-  .band-legs span { position: absolute; top: 0; bottom: 0; width: 18%; background: var(--accent); }
-  .band-legs span:first-child { left: 20%; }
-  .band-legs span:nth-child(2) { left: 62%; }
-  /* frames from the downloaded film, hung between the legs */
-  .strip { position: absolute; top: 24px; height: 112px; object-fit: cover; border-radius: 8px; }
-  .s1 { left: var(--margin); width: calc(20% - var(--margin) - 24px); }
-  .s2 { left: calc(38% + 24px); width: calc(24% - 48px); }
-  .s3 { left: calc(80% + 24px); width: calc(20% - var(--margin) - 24px); }
-  @media (max-width: 760px) { .strip { display: none; } }
+  /* the toolbox: cards on a 12-column grid, cream face and coal code */
+  .tools { margin-top: var(--gap-section); }
+  .grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 22px; margin-top: 40px; }
+  .tool { grid-column: span var(--span); background: var(--cream); color: var(--ink); container-type: inline-size; }
+  .tool-in { display: grid; grid-template-columns: minmax(0, 1fr); height: 100%; }
+  .tool-face { padding: 24px 26px 28px; display: flex; flex-direction: column; gap: 12px; }
+  .tool-art { width: 132px; height: auto; margin: -6px 0 -4px -6px; transition: transform 400ms var(--ease-back); }
+  @media (hover: hover) and (pointer: fine) { .tool:hover .tool-art { transform: translateY(-8px) rotate(-5deg) scale(1.04); } }
+  .tool h3 { font-size: var(--step-name); }
+  .tool h3 { color: var(--blue); text-shadow: 0.05em 0.07em 0 var(--black); }
+  .tool h3 a { text-decoration: none; }
+  .tool-face p:last-child { color: var(--ink-soft); }
+  .tool-code { background: var(--coal); padding: 18px; display: flex; align-items: center; min-width: 0; }
+  .tool-code:empty { display: none; }
+  .tool-code .term { background: transparent; padding: 0; width: 100%; }
+  @container (min-width: 560px) {
+    .tool-in { grid-template-columns: 0.85fr 1.15fr; }
+  }
+  .store-card { background: var(--lime); }
+  .store-card .tool-face p:last-child { color: var(--ink); }
+  @media (max-width: 860px) { .tool { grid-column: span 12; } }
 
-  /* benchmark: three bars per case, the slowest run sets the full width */
-  .bench { padding: 80px var(--margin) 0; display: grid; grid-template-columns: repeat(12, 1fr); column-gap: var(--margin); row-gap: 56px; }
-  .bench-head { grid-column: 1 / span 4; display: grid; gap: 20px; align-content: start; }
-  .bench-head h2 { font-size: var(--step-head); }
-  .bench-key { display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: var(--step-small); }
-  .key::before { content: ''; display: inline-block; width: 12px; height: 12px; margin-right: 8px; vertical-align: -1px; border-radius: 3px; }
-  .key-m::before { background: var(--accent); }
-  .key-v::before { background: var(--paper); }
-  .key-n::before { background: var(--sky); }
-  .bench-rows { grid-column: 6 / -1; list-style: none; padding: 0; display: grid; gap: 40px; }
-  .bench-case { font-size: var(--step-lead); margin-bottom: 14px; }
-  .bench-bars { display: grid; gap: 6px; }
-  .bar { display: flex; align-items: center; gap: 14px; font-size: var(--step-small); font-variant-numeric: tabular-nums; }
-  .bar-fill { width: calc(var(--w) * 0.86); height: 22px; transform-origin: left; border-radius: 0 6px 6px 0; }
-  .bar-m .bar-fill { background: var(--accent); }
-  .bar-v .bar-fill { background: var(--paper); }
-  .bar-n .bar-fill { background: var(--sky); }
-  .bar-m .bar-t { font-weight: 600; }
-  @media (prefers-reduced-motion: no-preference) {
-    :global(.js) [data-reveal] .bar-fill { transform: scaleX(0); transition: transform 1000ms var(--ease-out) 200ms; }
-    :global(.js) [data-reveal].is-in .bar-fill { transform: none; }
-  }
-  @media (max-width: 899px) {
-    .bench { display: block; }
-    .bench-rows { margin-top: 48px; }
-  }
+  /* numbers: three big figures, centred */
+  .numbers { margin-top: var(--gap-section); }
+  .stats { list-style: none; padding: 0; margin: 48px 0 32px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; }
+  .stats li { text-align: center; display: grid; gap: 10px; justify-items: center; }
+  .stats strong { font-family: var(--names); font-weight: 400; font-size: var(--step-head); line-height: 1; color: var(--lime); -webkit-text-stroke: 0.06em var(--black); paint-order: stroke fill; text-shadow: 0.04em 0.06em 0 var(--blue); }
+  .stats span { color: var(--soft); max-width: 18em; }
+  @media (max-width: 700px) { .stats { grid-template-columns: 1fr; gap: 36px; } }
 
-  /* four fields: the same subtitle, one step further each time */
-  .how { margin-top: var(--gap-section); display: grid; grid-template-columns: repeat(4, 1fr); }
-  .field { min-height: 84svh; position: relative; padding: 28px; display: flex; flex-direction: column; }
-  .f1 { background: var(--paper); color: var(--paper-ink); }
-  .f2 { background: var(--bg-deep); color: var(--ink); }
-  .f3 { background: var(--accent); color: var(--accent-ink); }
-  .f4 { background: var(--pop); color: var(--paper-ink); }
-  .how-title { font-size: var(--step-lead); position: absolute; top: 28px; left: 28px; right: 28px; }
-  .card {
-    width: 280px; min-height: 360px; margin: 29svh auto 0; background: var(--surface); color: var(--ink); border-radius: 10px;
-    padding: 16px; display: flex; flex-direction: column; gap: 10px; font-size: var(--step-small); line-height: 1.45;
-    transition: transform 150ms var(--ease-out);
-  }
-  @media (hover: hover) and (pointer: fine) { .field:hover .card { transform: translateY(-6px); } }
-  .card-head { font-size: var(--step-small); font-weight: 500; }
-  .card-note { font-size: var(--step-small); color: #c9cad8; }
-  .card-big { font-family: var(--loud); font-size: var(--step-head); font-weight: 800; letter-spacing: -0.02em; line-height: 1; }
-  .srt { margin: 0; font-size: var(--step-small); line-height: 1.5; white-space: pre-wrap; }
-  .ticks { width: 100%; height: auto; }
-  .tick-speech { fill: var(--ink); }
-  .tick-cue { fill: var(--accent); }
-  .tick-legend { display: flex; gap: 14px; font-size: var(--step-small); }
-  .key-speech::before, .key-cue::before { content: ''; display: inline-block; width: 10px; height: 10px; margin-right: 6px; background: var(--ink); vertical-align: -1px; }
-  .key-cue::before { background: var(--accent); }
-  .switch { display: none; background: #24263a; padding: 3px; gap: 3px; border-radius: 8px; }
-  :global(.js) .switch { display: flex; }
-  .switch button { flex: 1; min-height: 44px; border: 0; border-radius: 6px; background: transparent; color: var(--ink); cursor: pointer; font-weight: 500; transition: background-color var(--t-hover) ease, color var(--t-hover) ease, transform var(--t-press) var(--ease-out); }
-  .switch button:active { transform: scale(0.97); }
-  .switch [aria-checked='true'] { background: var(--accent); color: var(--accent-ink); }
-  .chart { width: 100%; height: auto; }
-  .chart .curve { fill: none; stroke: var(--accent); stroke-width: 1.4; stroke-linejoin: round; }
-  .chart .base { stroke: #9a9cb8; stroke-dasharray: 3 3; stroke-width: 1; }
-  .chart .peak { fill: var(--ink); }
-  .chart-read { font-size: var(--step-small); }
-  .gates { list-style: none; padding: 0; font-size: var(--step-small); font-variant-numeric: tabular-nums; display: grid; gap: 4px; }
-  .card-frame { width: 100%; height: auto; margin-top: auto; border-radius: 6px; }
-  .card-frame.top { margin-top: 0; }
-  .how[data-pick='right'] [data-curve='wrong'], .how[data-pick='wrong'] [data-curve='right'] { display: none; }
-  .clause { margin-top: auto; padding-top: 32px; font-family: var(--loud); font-size: var(--step-lead); font-weight: 800; line-height: 1.15; max-width: 14em; }
-  @media (max-width: 1180px) and (min-width: 761px) {
-    .how { grid-template-columns: repeat(2, 1fr); }
-    .card { margin-top: 72px; }
-  }
-  @media (max-width: 760px) {
-    .how { grid-template-columns: 1fr; }
-    .field { min-height: 64svh; padding: 20px; }
-    .how-title { position: static; order: -2; margin-bottom: 20px; }
-    .clause { order: -1; margin: 0 0 32px; padding: 0; }
-    .card { margin: 0; }
-  }
+  /* the store: a cream menu card */
+  .store { margin-top: var(--gap-section); }
+  .store-head { display: flex; align-items: center; gap: clamp(16px, 3vw, 40px); }
+  .store-art { width: clamp(110px, 14vw, 180px); height: auto; flex: none; }
+  .menu { margin-top: 36px; background: var(--cream); color: var(--ink); padding: clamp(20px, 3vw, 40px); display: grid; gap: 36px; }
+  .group h3 { font-size: var(--step-lead); letter-spacing: -0.02em; margin-bottom: 8px; }
+  .row { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 12px 18px; padding: 16px 0; }
+  .row-name { font-family: var(--names); font-size: var(--step-lead); color: var(--blue); text-decoration: none; }
+  @media (hover: hover) and (pointer: fine) { .row-name:hover { color: var(--black); } }
+  .row p { color: var(--ink-soft); margin-top: 2px; }
+  .menu .price { background: var(--black); color: var(--lime); }
+  .btn.small { min-height: 38px; padding: 0 16px; font-size: var(--step-small); }
+  @media (max-width: 600px) { .row { grid-template-columns: auto auto; justify-content: start; } .row > div { grid-column: 1 / -1; } .row > :not(div) { justify-self: start; } }
 
-  /* the close: one centred statement, then two ways in */
-  .open { padding: var(--gap-section) var(--margin) 0; text-align: center; display: grid; gap: 20px; justify-items: center; }
-  .open h2 { font-size: var(--step-head); }
-  .open p { font-size: var(--step-lead); max-width: 40ch; line-height: 1.35; }
-  .close { margin-top: 96px; padding: 0 var(--margin); display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
-  .close-col { background: var(--bg-deep); border-radius: var(--radius); padding: clamp(28px, 4vw, 56px); display: grid; gap: 18px; justify-items: start; align-content: start; }
-  .close-col h2 { font-size: var(--step-head); }
-  .close-col p { max-width: 40ch; }
-  @media (max-width: 760px) { .close { grid-template-columns: 1fr; } }
+  /* love, then talk */
+  .love { margin-top: var(--gap-section); }
+  .talk { margin-top: var(--gap-section); display: grid; grid-template-columns: 1fr 1fr; gap: clamp(32px, 6vw, 80px); align-items: start; }
+  .talk-form { display: grid; gap: 14px; }
+  .talk-form > p:first-of-type { color: var(--soft); margin-bottom: 8px; }
+  .talk input { height: 52px; border: 0; border-radius: 12px; padding: 0 16px; background: rgba(255, 255, 255, 0.14); color: var(--white); font-size: var(--step-body); }
+  .talk input::placeholder { color: var(--soft); }
+  .talk input:focus-visible { outline: 3px solid var(--lime); outline-offset: 0; background: rgba(255, 255, 255, 0.2); }
+  .talk-hello { display: grid; gap: 16px; }
+  .talk-hello p { color: var(--soft); }
+  .talk-hello .link { color: var(--white); }
+  .plane { width: clamp(180px, 22vw, 260px); height: auto; margin-bottom: 8px; }
+  @media (prefers-reduced-motion: no-preference) { .plane { animation: bob 5s ease-in-out infinite; } }
+  @media (max-width: 760px) { .talk { grid-template-columns: 1fr; } }
 </style>
 
 <script>
-  // the clip plays only while it is on screen, and never under reduced motion
-  const video = document.querySelector<HTMLVideoElement>('#m314dl video');
-  if (video && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    new IntersectionObserver(([e]) => (e.isIntersecting ? video.play().catch(() => {}) : video.pause())).observe(video);
-  }
-
-  // the live offset search: its own subtitle or another film's
-  const how = document.querySelector<HTMLElement>('.how')!;
-  how.querySelectorAll<HTMLButtonElement>('[data-set]').forEach((b) =>
-    b.addEventListener('click', () => {
-      how.dataset.pick = b.dataset.set;
-      how.querySelectorAll('[data-set]').forEach((o) => o.setAttribute('aria-checked', String(o === b)));
-    }),
-  );
+  // the form writes an email instead of posting anywhere
+  const form = document.querySelector<HTMLFormElement>('.talk-form');
+  form?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const f = new FormData(form);
+    const subject = `Work with m314: ${f.get('name')}`;
+    const body = `${f.get('need')}\n\n${f.get('name')}\n${f.get('email')}`;
+    location.href = `mailto:${form.dataset.mailto}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  });
 </script>

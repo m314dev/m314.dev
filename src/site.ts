@@ -11,23 +11,38 @@ export const owner = {
 
 export const org = 'https://github.com/m314dev';
 
-export type Tool = {
-  slug: 'm314dl' | 'm314ss' | 'subapi';
-  repo: string;
-  char: 'dl' | 'ss' | 'api';
+// Every project on the site, open source or for sale. A project with a README in
+// src/content/docs gets its own page at /<slug>; a paid one needs `buy`.
+export type Project = {
+  slug: string;
+  kind: 'open' | 'paid';
+  price: string; // 'Free', or the price as it should read: '$49'
+  terms: string; // what the price buys: 'MIT licence', 'one-time, one server'
+  what: string; // a few words beside its name in the list
+  tags: [string, string]; // the two-part label on its card, said with a little fun
+  art?: string; // its character in src/assets/art, without .png
+  year: number;
   tag: string;
   short: string;
   line: string;
   facts: string;
+  repo?: string;
+  buy?: string; // checkout link for a paid project
   install: { label: string; cmd: string }[];
   features: string[];
 };
 
-export const tools: Tool[] = [
+export const projects: Project[] = [
   {
     slug: 'm314dl',
+    kind: 'open',
+    price: 'Free',
+    terms: 'MIT licence',
+    what: 'Stream downloader, decrypter',
+    tags: ['Decrypts', 'In memory'],
+    art: 'dl',
+    year: 2026,
     repo: `${org}/m314dl`,
-    char: 'dl',
     tag: 'CLI',
     short: 'Downloads HLS and DASH, decrypting as it goes',
     line: 'Downloads HLS and DASH and decrypts CENC and cbcs with the keys you supply, in the same pass. There is no mp4decrypt step.',
@@ -47,8 +62,14 @@ export const tools: Tool[] = [
   },
   {
     slug: 'm314ss',
+    kind: 'open',
+    price: 'Free',
+    terms: 'MIT licence',
+    what: 'Subtitle checker, syncer',
+    tags: ['Listens', 'Closely'],
+    art: 'ss',
+    year: 2026,
     repo: `${org}/m314ss`,
-    char: 'ss',
     tag: 'CLI · library',
     short: 'Checks a subtitle against the audio, then syncs it',
     line: 'Listens to a video’s audio to decide whether a subtitle belongs to it. If it does, it fixes the timing. If not, it writes nothing.',
@@ -59,15 +80,21 @@ export const tools: Tool[] = [
     ],
     features: [
       'Lines up cue starts with speech found in the audio, never with filenames',
-      'Rejects a subtitle unless sigma and lift both clear 5',
+      'Rejects a subtitle unless sigma clears 6.5 and lift clears 5 points',
       'Fixes offsets up to ±120 s and 23.976, 24 and 25 fps drift',
       'Finds candidates on SubDL and OpenSubtitles through subapi',
     ],
   },
   {
     slug: 'subapi',
+    kind: 'open',
+    price: 'Free',
+    terms: 'MIT licence',
+    what: 'Subtitle search, Go',
+    tags: ['Fetches', 'Politely'],
+    art: 'api',
+    year: 2026,
     repo: `${org}/subapi`,
-    char: 'api',
     tag: 'Go library',
     short: 'SubDL and OpenSubtitles from Go',
     line: 'One Source interface for SubDL and OpenSubtitles. Find returns candidates, and nothing downloads until you call Fetch.',
@@ -80,6 +107,13 @@ export const tools: Tool[] = [
       'Your own *http.Client for timeouts and proxies',
     ],
   },
+  // A paid project looks like this; it shows in the list and under "For sale" in the store.
+  // {
+  //   slug: 'name', kind: 'paid', price: '$49', terms: 'one-time, one server', what: 'three word descriptor',
+  //   tags: ['Runs', 'All night'], art: 'name', // a character png in src/assets/art
+  //   year: 2027, tag: 'Server', short: '…', line: '…', facts: '…', buy: 'https://checkout-link',
+  //   install: [], features: ['…'],
+  // },
 ];
 
 // Stars and the latest release per repo, fetched once per build. Set
@@ -93,13 +127,8 @@ const get = (path: string) =>
     .catch(() => null);
 
 export const stats: Promise<Record<string, { stars?: number; version?: string }>> = Promise.all(
-  tools.map(async (t) => {
-    const [repo, release] = await Promise.all([get(t.slug), get(`${t.slug}/releases/latest`)]);
-    return [t.slug, { stars: repo?.stargazers_count, version: release?.tag_name }];
+  projects.filter((p) => p.repo).map(async (p) => {
+    const [repo, release] = await Promise.all([get(p.slug), get(`${p.slug}/releases/latest`)]);
+    return [p.slug, { stars: repo?.stargazers_count, version: release?.tag_name }];
   }),
 ).then(Object.fromEntries);
-
-// The motif. A π in a 120 × 100 box: the bar, a straight left leg, and a
-// right leg that turns out into a foot.
-export const PI_PATH =
-  'M0 0H120V22H0Z M24 22H46V100H24Z M74 22H96V70A8 8 0 0 0 104 78H120V100H104A30 30 0 0 1 74 70Z';

@@ -1,13 +1,15 @@
 ---
 import '../styles/global.css';
 import { getCollection } from 'astro:content';
-import { owner, org, tools, stats, PI_PATH } from '../site';
+import { owner, org, projects, stats } from '../site';
 
-interface Props { title: string; description: string; }
+interface Props { title: string; description: string }
 const { title, description } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const hasPosts = (await getCollection('blog', ({ data }) => !data.draft)).length > 0;
 const stars = Object.values(await stats).reduce((n, s) => n + (s.stars ?? 0), 0);
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const here = (p: string) => (path === p ? 'page' : undefined);
 ---
 <!doctype html>
 <html lang="en">
@@ -21,27 +23,36 @@ const stars = Object.values(await stats).reduce((n, s) => n + (s.stars ?? 0), 0)
   <meta property="og:description" content={description} />
   <meta property="og:url" content={canonical} />
   <meta property="og:type" content="website" />
-  <meta name="theme-color" content="#0e0f13" />
+  <meta name="theme-color" content="#0f0f0f" />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-  <link rel="preconnect" href="https://api.fontshare.com" />
-  <link rel="preconnect" href="https://cdn.fontshare.com" crossorigin />
-  <link href="https://api.fontshare.com/v2/css?f[]=chillax@400,500,600&display=swap" rel="stylesheet" />
-  <link href="https://api.fontshare.com/v2/css?f[]=cabinet-grotesk@800&display=swap" rel="stylesheet" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Bricolage+Grotesque:opsz,wght@12..96,400..800&display=swap" rel="stylesheet" />
   <script is:inline>document.documentElement.classList.add('js')</script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
-  <header class="site-head">
-    <a class="wordmark" href="/" aria-label="m314 home">
-      <svg viewBox="0 0 120 100" aria-hidden="true"><path d={PI_PATH} /></svg>
-      <span>m314</span>
+  <div class="announce">
+    <p class="wrap"><span class="new">New</span> m314ss v0.1.0 listens to the audio before it touches a subtitle. <a href="/#check">Try it live</a></p>
+  </div>
+  <header class="site-head wrap">
+    <a class="brand" href="/" aria-label="m314, home">
+      <svg viewBox="-40 -50 200 200" aria-hidden="true"><rect x="-40" y="-50" width="200" height="200" rx="46" fill="#1c1d22" /><path fill="#dafa9c" d="M0 0H120V22H0Z M24 22H46V100H24Z M74 22H96V70A8 8 0 0 0 104 78H120V100H104A30 30 0 0 1 74 70Z" /></svg>
+      <span><strong>m314</strong><small>Software for video and subtitles</small></span>
     </a>
     <nav class="site-nav" aria-label="Main">
-      {tools.map((t) => <a class="nav-tool" href={`/${t.slug}`} aria-current={Astro.url.pathname === `/${t.slug}` ? 'page' : undefined}>{t.slug}</a>)}
-      {hasPosts && <a href="/blog">Writing</a>}
-      <a href="/about" aria-current={Astro.url.pathname === '/about' ? 'page' : undefined}>About</a>
-      <a class="nav-star" href={org} aria-label={stars ? `m314 on GitHub, ${stars} stars` : 'm314 on GitHub'}>GitHub{stars > 0 && ` ★ ${stars}`}</a>
+      <a href="/" aria-current={here('/')}>Home</a>
+      <a href="/#tools">Tools</a>
+      <a href="/#store">Store</a>
+      {hasPosts && <a href="/blog" aria-current={here('/blog')}>Writing</a>}
+      <a href="/about" aria-current={here('/about')}>About</a>
     </nav>
+    <div class="head-end">
+      <a class="gh" href={org} aria-label={`m314 on GitHub${stars > 0 ? `, ${stars} stars` : ''}`}>
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z" /></svg>
+        {stars > 0 ? stars : 'GitHub'}
+      </a>
+    </div>
   </header>
 
   <main id="main">
@@ -49,68 +60,46 @@ const stars = Object.values(await stats).reduce((n, s) => n + (s.stars ?? 0), 0)
   </main>
 
   <footer class="foot">
-    <svg class="foot-pi" viewBox="0 0 1200 340" role="img" aria-label="m314">
-      <path d="M0 0H1200V76H0Z" />
-      <path d="M240 80H360V340H240Z" />
-      <path d="M700 80H820V172H700Z" />
-      <path d="M700 176A164 164 0 0 0 864 340L864 220A44 44 0 0 1 820 176Z" />
-      <path d="M868 220H1200V340H868Z" />
-    </svg>
-    <div class="foot-grid">
-      <div class="foot-col">
-        <h2>Tools</h2>
-        <ul>{tools.map((t) => <li><a href={`/${t.slug}`}>{t.slug}</a></li>)}</ul>
+    <svg class="wave" viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true"><path fill="#dafa9c" d="M0 60 C 240 10, 480 10, 720 50 S 1200 100, 1440 30 V90 H0Z" /></svg>
+    <div class="foot-body">
+      <div class="wrap">
+        <div class="foot-top">
+          <a class="brand" href="/" aria-label="m314, home">
+            <svg viewBox="-40 -50 200 200" aria-hidden="true"><rect x="-40" y="-50" width="200" height="200" rx="46" fill="#0f0f0f" /><path fill="#dafa9c" d="M0 0H120V22H0Z M24 22H46V100H24Z M74 22H96V70A8 8 0 0 0 104 78H120V100H104A30 30 0 0 1 74 70Z" /></svg>
+            <span><strong>m314</strong><small>Made by {owner.name}</small></span>
+          </a>
+          <nav aria-label="Footer">
+            {projects.filter((p) => p.repo).map((p) => <a href={`/${p.slug}`}>{p.slug}</a>)}
+            <a href="/#store">Store</a>
+            <a href="/about">About</a>
+            <a href={org}>GitHub</a>
+            <a href={`mailto:${owner.email}`}>{owner.email}</a>
+          </nav>
+        </div>
+        <p class="credits">
+          The characters were drawn for m314 with an image model. The film clip and stills come from Blender Foundation
+          open films (CC BY 3.0), <a class="link" href="https://durian.blender.org/">Sintel</a>,{' '}
+          <a class="link" href="https://mango.blender.org/">Tears of Steel</a> and{' '}
+          <a class="link" href="https://peach.blender.org/">Big Buck Bunny</a>, downloaded with m314dl from public test
+          streams; Sintel’s subtitles are the film’s own, Tears of Steel’s come from{' '}
+          <a class="link" href="https://commons.wikimedia.org/wiki/TimedText:Tears_of_Steel_1080p.webm.en.srt">Wikimedia Commons</a>.
+        </p>
+        <p class="credits">© 2026 m314</p>
       </div>
-      <div class="foot-col">
-        <h2>Source</h2>
-        <ul>{tools.map((t) => <li><a href={t.repo}>{t.slug} on GitHub</a></li>)}</ul>
-      </div>
-      <div class="foot-col">
-        <h2>Me</h2>
-        <ul>
-          <li><a href="/about">About</a></li>
-          {owner.cv && <li><a href={owner.cv}>CV</a></li>}
-          {owner.linkedin && <li><a href={owner.linkedin}>LinkedIn</a></li>}
-          {hasPosts && <li><a href="/blog">Writing</a></li>}
-        </ul>
-      </div>
-      <div class="foot-col">
-        <h2>Support</h2>
-        <ul>
-          {owner.sponsor && <li><a href={owner.sponsor}>Sponsor</a></li>}
-          <li><a href="/about#work">Work with me</a></li>
-        </ul>
-      </div>
-      <div class="foot-contact">
-        <a href={`mailto:${owner.email}`}>{owner.email}</a>
-        <a href={org}>github.com/m314dev</a>
-      </div>
-    </div>
-    <p class="credits">
-      Film frames and the clip are from{' '}<a class="link-under" href="https://mango.blender.org/">Tears of Steel</a>{' '}
-      (CC BY 3.0, Blender Foundation), downloaded with m314dl from a public test stream. Subtitles for Tears of Steel
-      and{' '}<a class="link-under" href="https://durian.blender.org/">Sintel</a>{' '}(CC BY 3.0, Blender Foundation) come
-      from{' '}<a class="link-under" href="https://commons.wikimedia.org/">Wikimedia Commons</a>.
-    </p>
-    <div class="foot-last">
-      <span>© 2026 m314. The tools are MIT licensed.</span>
-      <a class="button" href="#main">Back to top</a>
     </div>
   </footer>
 
   <script>
     // Reveal once on entry; never replays, never leaves content hidden.
-    const targets = document.querySelectorAll('[data-reveal], [data-shutter]');
-    // A shutter starts fully clipped and a clipped box never intersects, so its parent is watched instead.
-    const watched = new Map([...targets].map((el) => [el.hasAttribute('data-shutter') ? el.parentElement : el, el]));
+    const targets = document.querySelectorAll('[data-reveal]');
     if (!('IntersectionObserver' in window)) targets.forEach((el) => el.classList.add('is-in'));
     else {
       const io = new IntersectionObserver((entries) => {
-        for (const e of entries) if (e.isIntersecting) { watched.get(e.target).classList.add('is-in'); io.unobserve(e.target); }
-      }, { rootMargin: '0px 0px -12% 0px', threshold: 0.1 });
-      watched.forEach((_, box) => io.observe(box));
-      addEventListener('load', () => setTimeout(() => watched.forEach((el, box) => {
-        const r = box.getBoundingClientRect();
+        for (const e of entries) if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); }
+      }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+      targets.forEach((el) => io.observe(el));
+      addEventListener('load', () => setTimeout(() => targets.forEach((el) => {
+        const r = el.getBoundingClientRect();
         if (r.top < innerHeight && r.bottom > 0) el.classList.add('is-in');
       }), 2500));
     }

@@ -1,0 +1,19 @@
+---
+// A project's badges: its GitHub stars (or its price, when it is for sale) and its two-part label.
+import type { Project } from '../site';
+import { stats } from '../site';
+
+interface Props { p: Project }
+const { p } = Astro.props;
+const stars = (await stats)[p.slug]?.stars;
+---
+<p class="badges">
+  {p.kind === 'paid' && <span class="price">{p.price}</span>}
+  {p.kind === 'open' && stars != null && (
+    <span class="stars" aria-label={`${stars} stars on GitHub`}>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z" /></svg>
+      {stars}
+    </span>
+  )}
+  <span class="pair"><span>{p.tags[0]}</span><span>{p.tags[1]}</span></span>
+</p>

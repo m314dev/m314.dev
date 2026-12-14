@@ -1,9 +1,13 @@
 ---
 import { getCollection, render } from 'astro:content';
+import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import Install from '../components/Install.astro';
-import PiChar from '../components/PiChar.astro';
-import { tools, stats } from '../site';
+import Check from '../components/Check.astro';
+import Run from '../components/Run.astro';
+import Badges from '../components/Badges.astro';
+import { projects, stats } from '../site';
+import { art } from '../art';
 
 export async function getStaticPaths() {
   const docs = await getCollection('docs');
@@ -11,73 +15,88 @@ export async function getStaticPaths() {
 }
 const { doc } = Astro.props;
 const { Content, headings } = await render(doc);
-const tool = tools.find((t) => t.slug === doc.id)!;
-const { stars, version } = (await stats)[tool.slug];
+const tool = projects.find((p) => p.slug === doc.id)!;
+const { version } = (await stats)[tool.slug] ?? {};
 ---
 <Base title={`${doc.data.title}: ${doc.data.description}`} description={doc.data.description}>
-  <div class="doc" style={`--tc:var(--c-${tool.char})`}>
-    <aside class="doc-side">
-      <PiChar kind={tool.char} class="doc-char" />
-      <h1 class="tname">{doc.data.title}</h1>
-      <p class="badges">
-        {stars != null && <span class="badge">★ {stars}</span>}
-        <span class="badge tag">{tool.tag}</span>
-        {version && <span class="badge ver">{version}</span>}
+  <section class="top wrap" aria-labelledby="tool-title">
+    <div class="top-text">
+      <h1 id="tool-title" class="nameart" data-rise>{doc.data.title}</h1>
+      <div data-rise style="--i:1"><Badges p={tool} /></div>
+      <p class="top-line" data-rise style="--i:2">{tool.line}</p>
+      <p class="top-facts" data-rise style="--i:2">{tool.tag} · {tool.facts}{version && ` · ${version}`}</p>
+      <div class="top-install" data-rise style="--i:3"><Install tool={tool} /></div>
+      <p class="top-actions" data-rise style="--i:4">
+        <a class="btn" href={doc.data.repo}>Source on GitHub</a>
+        {version && <a class="btn ghost" href={`${doc.data.repo}/releases`}>Releases</a>}
       </p>
-      <p>{doc.data.description}</p>
-      <Install tool={tool} />
-      <p class="doc-actions">
-        <a class="button" href={doc.data.repo}>Source on GitHub</a>
-        {version && <a class="link-under" href={`${doc.data.repo}/releases`}>Releases</a>}
-      </p>
-      <nav class="doc-toc" aria-label="On this page">
-        <h2>On this page</h2>
-        <ul>{headings.filter((h) => h.depth === 2).map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}</ul>
-      </nav>
-    </aside>
-    <article class="prose on-light">
+    </div>
+    {tool.art && art[tool.art] && (
+      <div class="top-art" aria-hidden="true">
+        <Image class="bob" src={art[tool.art]} widths={[400, 800]} sizes="(max-width: 860px) 60vw, 420px" alt="" loading="eager" />
+      </div>
+    )}
+  </section>
+
+  <div class:list={['run wrap', { grid: tool.slug === 'subapi' }]} role="group" aria-label={`What ${tool.slug} printed and produced`}>
+    <Run slug={tool.slug} sizes="(max-width: 860px) 90vw, 560px" reveal />
+  </div>
+
+  {tool.slug === 'm314ss' && <Check />}
+
+  <div class="doc wrap card">
+    <nav class="toc" aria-label="On this page">
+      <p class="toc-title">On this page</p>
+      <ul>{headings.filter((h) => h.depth === 2).map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}</ul>
+    </nav>
+    <article class="prose">
       <Content />
     </article>
   </div>
 </Base>
 
 <style>
-  .doc {
-    display: grid; grid-template-columns: minmax(300px, 30%) minmax(0, 1fr); gap: 48px;
-    padding: 120px var(--margin) 0;
-  }
-  .doc-side {
-    position: sticky; top: 24px; align-self: start; display: grid; gap: 18px; justify-items: start;
-    max-height: calc(100svh - 48px); overflow-y: auto; padding: 0 8px 24px 0;
-  }
-  .doc-side :global(.doc-char) { width: 120px; }
-  .doc-side h1 { font-size: var(--step-head); }
-  .doc-actions { display: flex; align-items: center; gap: 24px; }
-  .doc-toc h2 { font-family: var(--face); font-size: var(--step-small); font-weight: 600; letter-spacing: 0; color: var(--muted); margin-bottom: 10px; }
-  .doc-toc ul { list-style: none; padding: 0; display: grid; gap: 6px; font-size: var(--step-small); }
-  .doc-toc a { text-decoration: none; }
-  @media (hover: hover) and (pointer: fine) { .doc-toc a:hover { color: var(--accent); } }
-  @media (max-width: 899px) {
-    .doc { grid-template-columns: 1fr; gap: 40px; padding-top: 100px; }
-    .doc-side { position: static; max-height: none; overflow: visible; }
-    .doc-toc { display: none; }
-  }
+  .top { display: grid; grid-template-columns: 1.2fr 0.8fr; align-items: center; gap: 32px; padding-block: 24px 16px; }
+  .top-text { display: flex; flex-direction: column; align-items: flex-start; gap: 18px; }
+  .top h1 { font-size: clamp(3.25rem, 1.6rem + 6vw, 7rem); }
+  .top-line { max-width: 34em; font-size: var(--step-lead); line-height: 1.35; }
+  .top-facts { font-size: var(--step-small); color: var(--soft); }
+  .top-install { width: min(560px, 100%); }
+  .top-actions { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .top-art :global(img) { width: 100%; height: auto; filter: var(--glow); }
+  @media (max-width: 860px) { .top { grid-template-columns: 1fr; } .top-art { order: -1; width: min(60%, 300px); } }
 
-  /* the README, on a cream sheet: long reading stays dark on light */
-  .prose {
-    min-width: 0; max-width: calc(62ch + 2 * clamp(24px, 4vw, 56px)); background: var(--paper); color: var(--paper-ink);
-    border-radius: var(--radius); padding: clamp(24px, 4vw, 56px);
-  }
+  /* what the tool printed, then what it made */
+  .run { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 72px; }
+  .run > :global(*) { border-radius: 14px; }
+  .run > :global(pre:first-child) { grid-column: 1 / -1; }
+  .run :global(.frame) { aspect-ratio: 960 / 410; object-fit: cover; }
+  .run.grid > :global(pre:first-child) { grid-column: auto; }
+  .run.grid > :global(*) { min-height: 200px; }
+  @media (max-width: 760px) { .run, .run.grid { grid-template-columns: minmax(0, 1fr); } .run.grid > :global(*) { min-height: 0; } }
+
+  /* the README, on a cream sheet: contents on the left, the text beside it */
+  .doc { margin-top: var(--gap-section); background: var(--cream); color: var(--ink); display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 48px; padding: clamp(24px, 4vw, 56px); }
+  .toc { position: sticky; top: 24px; align-self: start; max-height: calc(100svh - 48px); overflow-y: auto; }
+  .toc-title { font-size: var(--step-small); font-weight: 700; margin-bottom: 12px; }
+  .toc ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; font-size: var(--step-small); }
+  .toc a { text-decoration: none; color: var(--ink-soft); transition: color var(--t-hover) ease; }
+  .toc a:focus-visible, .toc a:hover { color: var(--blue); }
+  @media (max-width: 860px) { .doc { display: block; } .toc { display: none; } }
+
+  .prose { min-width: 0; max-width: 720px; }
   .prose > :global(:first-child) { margin-top: 0; }
-  .prose :global(h2) { font-size: var(--step-lead); margin: 56px 0 16px; scroll-margin-top: 24px; }
-  .prose :global(h3) { font-size: 20px; margin: 32px 0 10px; }
-  .prose :global(p), .prose :global(ul), .prose :global(ol), .prose :global(table) { margin: 0 0 16px; }
+  .prose :global(h2) { font-size: clamp(1.875rem, 1.4rem + 1.6vw, 2.75rem); margin: 88px 0 20px; scroll-margin-top: 24px; }
+  .prose :global(h3) { font-size: var(--step-lead); letter-spacing: -0.02em; margin: 56px 0 12px; }
+  .prose :global(p), .prose :global(ul), .prose :global(ol), .prose :global(table) { margin: 0 0 18px; }
   .prose :global(li) { margin-bottom: 6px; }
-  .prose :global(a) { color: var(--bg); }
-  .prose :global(:not(pre) > code) { font-size: 0.86em; background: #efe6d4; padding: 0.1em 0.35em; border-radius: 4px; }
-  .prose :global(pre) { padding: 16px; margin: 0 0 20px; overflow-x: auto; font-size: 13.5px; line-height: 1.55; background: var(--surface) !important; border-radius: 10px; }
-  .prose :global(table) { border-collapse: collapse; width: 100%; font-size: 15px; display: block; overflow-x: auto; }
-  .prose :global(th), .prose :global(td) { border-bottom: 1px solid #e2d8c4; padding: 8px 12px 8px 0; text-align: left; vertical-align: top; }
+  .prose :global(a) { color: var(--blue-deep); text-decoration: underline; text-underline-offset: 0.2em; }
+  .prose :global(:not(pre) > code) { font-size: 0.86em; background: #e6ead9; padding: 0.1em 0.35em; border-radius: 5px; }
+  .prose :global(pre) { padding: 18px 20px; margin: 0 0 22px; overflow-x: auto; font-size: 13px; line-height: 1.6; border-radius: 12px; background: var(--code-bg) !important; }
+  .prose :global(table) { border-collapse: collapse; width: 100%; font-size: var(--step-small); display: block; overflow-x: auto; }
+  .prose :global(th), .prose :global(td) { padding: 10px 16px 10px 0; text-align: left; vertical-align: top; }
+  .prose :global(tr:nth-child(even) td) { background: #edf0e3; }
+  .prose :global(th) { font-weight: 700; }
   .prose :global(img) { height: auto; margin: 8px 0 20px; }
-  .prose :global(blockquote) { border-left: 4px solid var(--bg); padding-left: 16px; margin: 0 0 16px; }
+  .prose :global(blockquote) { background: #edf0e3; padding: 16px 20px; margin: 0 0 18px; border-radius: 12px; }
 </style>

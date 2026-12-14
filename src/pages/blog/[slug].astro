@@ -18,12 +18,12 @@ const { Content } = await render(post);
 </Base>
 
 <style>
-  .post { padding: 140px var(--margin) 0; max-width: calc(72ch + 2 * var(--margin)); }
+  .post { width: min(760px, 100% - 2 * var(--pad)); margin-inline: auto; padding-top: 32px; }
   h1 { font-size: var(--step-head); }
-  time { display: block; margin: 16px 0 48px; color: var(--muted); font-size: 15px; }
-  .prose :global(h2) { font-size: var(--step-lead); margin: 48px 0 14px; letter-spacing: -0.02em; }
+  time { display: block; margin: 16px 0 48px; color: var(--soft); font-size: var(--step-small); }
+  .prose :global(h2) { font-size: var(--step-lead); margin: 48px 0 14px; }
   .prose :global(p), .prose :global(ul), .prose :global(ol) { margin: 0 0 18px; }
-  .prose :global(:not(pre) > code) { font-size: 0.86em; background: var(--surface); padding: 0.1em 0.35em; }
-  .prose :global(pre) { padding: 16px; margin: 0 0 20px; overflow-x: auto; font-size: 13.5px; background: var(--surface) !important; }
+  .prose :global(:not(pre) > code) { font-size: 0.86em; background: rgba(255,255,255,0.14); padding: 0.1em 0.35em; }
+  .prose :global(pre) { padding: 16px; margin: 0 0 20px; overflow-x: auto; font-size: 13px; background: var(--code-bg) !important; }
   .prose :global(img) { height: auto; }
 </style>

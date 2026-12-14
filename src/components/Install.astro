@@ -1,7 +1,7 @@
 ---
-import type { Tool } from '../site';
+import type { Project } from '../site';
 
-interface Props { tool: Tool }
+interface Props { tool: Project }
 const { tool } = Astro.props;
 ---
 <div class="install" data-install>
@@ -22,29 +22,29 @@ const { tool } = Astro.props;
 </div>
 
 <style>
-  .install { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; width: 100%; max-width: 560px; }
-  .install-tabs { display: none; gap: 3px; flex-wrap: wrap; }
+  .install { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; width: 100%; max-width: 560px; }
+  .install-tabs { display: none; gap: 4px; flex-wrap: wrap; }
   :global(.js) .install-tabs { display: flex; }
   .install-tabs button {
-    min-height: 44px; padding: 0 16px; border: 0; background: transparent; color: var(--muted); cursor: pointer; font-weight: 500;
+    min-height: 38px; padding: 0 14px; border: 0; border-radius: 999px; background: transparent; color: var(--soft); cursor: pointer; font-weight: 600;
     font-size: var(--step-small); transition: color var(--t-hover) ease, background-color var(--t-hover) ease, transform var(--t-press) var(--ease-out);
   }
-  .install-tabs button:active { transform: scale(0.97); }
-  .install-tabs [aria-checked='true'] { background: var(--surface); color: var(--ink); border-radius: 8px 8px 0 0; }
-  @media (hover: hover) and (pointer: fine) { .install-tabs button:hover { color: var(--ink); } }
-  .install-cmd { display: flex; align-items: center; flex-wrap: wrap; background: var(--surface); border-radius: 8px; }
+  .install-tabs button:active { transform: scale(0.96); }
+  .install-tabs [aria-checked="true"] { background: rgba(255, 255, 255, 0.18); color: var(--white); }
+  @media (hover: hover) and (pointer: fine) { .install-tabs button:hover { color: var(--white); } }
+  .install-cmd { display: flex; align-items: center; flex-wrap: wrap; background: var(--coal); border-radius: 14px; }
   :global(.js) .install-cmd:not(.is-on) { display: none; }
-  .install-label { flex-basis: 100%; font-size: var(--step-small); color: #9a9cb8; padding: 10px 16px 0; }
+  .install-label { flex-basis: 100%; font-size: var(--step-small); color: var(--soft); padding: 10px 16px 0; }
   :global(.js) .install-label { display: none; }
-  pre { flex: 1; min-width: 0; margin: 0; padding: 16px; font-size: 13.5px; line-height: 1.6; overflow-x: auto; white-space: pre; color: var(--ink); }
+  pre { flex: 1; min-width: 0; margin: 0; padding: 16px; font-size: 13.5px; line-height: 1.6; overflow-x: auto; white-space: pre; color: var(--code-ink); }
   .copy {
-    display: none; flex: none; margin: 8px; align-self: flex-start; min-height: 36px; padding: 0 14px; border: 0; border-radius: 6px; cursor: pointer;
-    background: var(--accent); color: var(--accent-ink); font-weight: 600; font-size: var(--step-small);
+    display: none; flex: none; margin: 8px; align-self: flex-start; min-height: 36px; padding: 0 14px; border: 0; border-radius: 999px; cursor: pointer;
+    background: var(--lime); color: var(--black); font-weight: 700; font-size: var(--step-small);
     transition: transform var(--t-press) var(--ease-out), background-color var(--t-hover) ease;
   }
   :global(.js) .copy { display: block; }
-  .copy:active { transform: scale(0.96); }
-  @media (hover: hover) and (pointer: fine) { .copy:hover { background: var(--accent-strong); } }
+  .copy:active { transform: scale(0.95); }
+  @media (hover: hover) and (pointer: fine) { .copy:hover { background: var(--lime-deep); } }
 </style>
 
 <script>

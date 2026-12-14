@@ -21,11 +21,11 @@ const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort((a, 
 </Base>
 
 <style>
-  .list { padding: 140px var(--margin) 0; max-width: 980px; }
+  .list { width: min(var(--wrap), 100% - 2 * var(--pad)); margin-inline: auto; padding-top: 32px; }
   h1 { font-size: var(--step-display); margin-bottom: 64px; }
   ul { list-style: none; padding: 0; display: grid; gap: 48px; }
-  li a { font-size: var(--step-head); font-weight: 600; letter-spacing: -0.03em; line-height: 1.05; text-decoration: none; }
+  li a { font-size: var(--step-head); font-weight: 800; line-height: 1.05; text-decoration: none; }
   li p { margin-top: 12px; max-width: 60ch; }
-  time { display: block; margin-top: 8px; color: var(--muted); font-size: 15px; }
-  @media (hover: hover) and (pointer: fine) { li a:hover { color: var(--accent); } }
+  time { display: block; margin-top: 8px; color: var(--soft); font-size: var(--step-small); }
+  @media (hover: hover) and (pointer: fine) { li a:hover { text-decoration: underline; text-underline-offset: 0.15em; } }
 </style>
