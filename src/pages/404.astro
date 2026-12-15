@@ -1,0 +1,25 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import { projects } from '../site';
+import { art } from '../art';
+---
+<Base title="Page not found: m314" description="This page does not exist on m314.dev." noindex>
+  <section class="lost wrap" aria-labelledby="lost-title">
+    <Image class="bob" src={art.api} widths={[240, 480]} sizes="220px" alt="" loading="eager" />
+    <h1 id="lost-title">Nothing here</h1>
+    <p>This page doesn’t exist, or it moved. The tools are all one click away:</p>
+    <p class="actions">
+      <a class="btn" href="/">Home</a>
+      {projects.filter((p) => p.repo).map((p) => <a class="btn ghost" href={`/${p.slug}/`}>{p.slug}</a>)}
+    </p>
+  </section>
+</Base>
+
+<style>
+  .lost { display: grid; justify-items: start; gap: 20px; padding-top: 24px; }
+  .lost :global(img) { width: 220px; height: auto; filter: var(--glow); }
+  h1 { font-size: var(--step-display); }
+  p { color: var(--soft); font-size: var(--step-lead); }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; }
+</style>

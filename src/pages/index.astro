@@ -16,20 +16,20 @@ const { version: dlVersion } = (await stats)['m314dl'] ?? {};
 // the toolbox grid: how many of 12 columns each card takes, in order
 const spans = [7, 5, 6, 6, 5, 7];
 const services = [
-  { name: 'Support', note: 'For a team running m314dl or m314ss in production.', price: 'Quote', href: '/about#work', action: 'Ask' },
-  { name: 'Contract work', note: 'Streaming, packaging and subtitle work, to your brief.', price: 'Quote', href: '/about#work', action: 'Ask' },
+  { name: 'Support', note: 'For a team running m314dl or m314ss in production.', price: 'Quote', href: '/about/#work', action: 'Ask' },
+  { name: 'Contract work', note: 'Streaming, packaging and subtitle work, to your brief.', price: 'Quote', href: '/about/#work', action: 'Ask' },
 ];
 ---
 <Base
   title="m314: video and subtitle software by Mohamed"
-  description="Mohamed's software for streaming video and subtitles: m314dl downloads and decrypts HLS and DASH, m314ss checks a subtitle against the audio, subapi talks to SubDL and OpenSubtitles. Open source, or for sale."
+  description="m314 is Mohamed's software for video and subtitles: m314dl downloads and decrypts HLS and DASH, m314ss syncs a subtitle to the audio, subapi finds subtitles."
 >
   <section class="hero wrap" aria-labelledby="hero-title">
     <div class="hero-text">
       <h1 id="hero-title" data-rise>Tools for video and subtitles</h1>
       <p class="hero-line" data-rise style="--i:1">
-        I’m {owner.name}. I make software that downloads streams, decrypts them and lines their subtitles up with
-        speech. Most of it is open source; some of it will be for sale.
+        I’m {owner.name}, and m314 is the software I make for streaming video: it downloads streams, decrypts them
+        and lines their subtitles up with speech. Most of it is open source; some of it will be for sale.
       </p>
       <p class="actions" data-rise style="--i:2">
         <a class="btn" href="#tools">See the tools</a>
@@ -54,7 +54,7 @@ const services = [
         <h2 class="feat-title">Grab the stream</h2>
         <Badges p={dl} />
         <p>{dl.line}</p>
-        <p class="actions"><a class="btn" href="/m314dl">Get m314dl</a>{dlVersion && <span class="ver">{dlVersion}</span>}</p>
+        <p class="actions"><a class="btn" href="/m314dl/">Get m314dl</a>{dlVersion && <span class="ver">{dlVersion}</span>}</p>
       </div>
     </article>
 
@@ -63,7 +63,7 @@ const services = [
         <h2 class="feat-title">Listen first, then sync</h2>
         <Badges p={ss} />
         <p>{ss.line}</p>
-        <p class="actions"><a class="btn" href="#check">Try it live</a><a class="link" href="/m314ss">Read the docs</a></p>
+        <p class="actions"><a class="btn" href="#check">Try it live</a><a class="link" href="/m314ss/">Read the docs</a></p>
       </div>
       <div class="feat-media card" data-ui>
         <Image class="feat-still" src={frames['ss-sintel-0211'].img} widths={[640, 1280]} sizes="(max-width: 860px) 90vw, 560px" alt={frames['ss-sintel-0211'].alt} />
@@ -83,7 +83,7 @@ const services = [
           <div class="tool-in">
           <div class="tool-face">
             {p.art && art[p.art] && <Image class="tool-art" src={art[p.art]} widths={[200, 400]} sizes="160px" alt="" />}
-            <h3 class="nameart"><a href={p.kind === 'paid' && p.buy ? p.buy : `/${p.slug}`}>{p.slug}</a></h3>
+            <h3 class="nameart"><a href={p.kind === 'paid' && p.buy ? p.buy : `/${p.slug}/`}>{p.slug}</a></h3>
             <Badges p={p} />
             <p>{p.short}.</p>
           </div>
@@ -122,7 +122,7 @@ srt, err := cands[0].Fetch(ctx)</pre>}
       <li data-reveal style="--i:2"><strong>1.7 GB/s</strong><span>of CENC decryption on one thread, before the network is involved</span></li>
       <li data-reveal style="--i:3"><strong>5 of 5</strong><span>benchmark cases where m314dl finished first</span></li>
     </ul>
-    <p class="center" data-reveal><a class="link" href="/m314dl#benchmarks">See the benchmark table</a></p>
+    <p class="center" data-reveal><a class="link" href="/m314dl/#benchmarks">See the benchmark table</a></p>
   </section>
 
   <Check />
@@ -140,14 +140,14 @@ srt, err := cands[0].Fetch(ctx)</pre>}
         <div class="group">
           <h3>For sale</h3>
           {paid.map((p) => (
-            <div class="row"><div><a class="row-name" href={p.buy ?? `/${p.slug}`}>{p.slug}</a><p>{p.short}. {p.terms}.</p></div><span class="price">{p.price}</span><a class="btn small" href={p.buy ?? `/${p.slug}`}>Buy</a></div>
+            <div class="row"><div><a class="row-name" href={p.buy ?? `/${p.slug}/`}>{p.slug}</a><p>{p.short}. {p.terms}.</p></div><span class="price">{p.price}</span><a class="btn small" href={p.buy ?? `/${p.slug}/`}>Buy</a></div>
           ))}
         </div>
       )}
       <div class="group">
         <h3>Open source, MIT</h3>
         {open.map((p) => (
-          <div class="row"><div><a class="row-name" href={`/${p.slug}`}>{p.slug}</a><p>{p.short}.</p></div><span class="price">{p.price}</span><a class="btn small" href={`/${p.slug}`}>Get it</a></div>
+          <div class="row"><div><a class="row-name" href={`/${p.slug}/`}>{p.slug}</a><p>{p.short}.</p></div><span class="price">{p.price}</span><a class="btn small" href={`/${p.slug}/`}>Get it</a></div>
         ))}
       </div>
       <div class="group">

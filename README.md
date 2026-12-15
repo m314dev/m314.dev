@@ -13,6 +13,10 @@ Cloudflare Pages: build command `npm run build`, output directory `dist`. Star c
 fetched from the GitHub API at build time; set a `GITHUB_TOKEN` variable on the build to avoid its
 rate limit.
 
+Share cards (`public/og/*.png`, 1200×630) are rendered by `scripts/og.mjs` with the site's fonts and characters;
+add a line there for a new project and run it with `PLAYWRIGHT_CORE` and `CHROME_PATH` set. Search engines get the
+sitemap from `public/robots.txt`, and the `public/<key>.txt` file is the IndexNow key for Bing and Yandex.
+
 Owner details and links (name, CV, LinkedIn, sponsor) live in `src/site.ts`; an empty link is hidden. Blog posts go in
 `src/content/blog/*.md` with `title`, `description` and `date` in the front matter; the Writing link
 appears once one is published.

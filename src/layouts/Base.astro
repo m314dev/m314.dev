@@ -3,9 +3,40 @@ import '../styles/global.css';
 import { getCollection } from 'astro:content';
 import { owner, org, projects, stats } from '../site';
 
-interface Props { title: string; description: string }
-const { title, description } = Astro.props;
+interface Props {
+  title: string;
+  description: string;
+  image?: string; // share card, 1200×630, under public/
+  imageAlt?: string;
+  schema?: object[]; // this page's own structured data, beside the site-wide nodes
+  noindex?: boolean;
+}
+const { title, description, image = '/og/home.png', imageAlt = 'm314: tools for video and subtitles', schema = [], noindex = false } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
+const imageUrl = new URL(image, Astro.site);
+const home = new URL('/', Astro.site).href;
+
+// Who and what m314 is, on every page, so search engines tie the name to this site.
+const graph = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Organization', '@id': `${home}#org`, name: 'm314', alternateName: ['M314', 'm314.dev'], url: home,
+      logo: { '@type': 'ImageObject', url: `${home}logo.png`, width: 512, height: 512 },
+      email: owner.email, founder: { '@id': `${home}#owner` }, sameAs: [org],
+    },
+    {
+      '@type': 'WebSite', '@id': `${home}#site`, name: 'm314', alternateName: ['m314.dev', 'M314'], url: home,
+      description: 'Software for streaming video and subtitles by Mohamed: m314dl, m314ss and subapi.',
+      publisher: { '@id': `${home}#org` }, inLanguage: 'en',
+    },
+    {
+      '@type': 'Person', '@id': `${home}#owner`, name: owner.name, jobTitle: 'Multimedia systems engineer',
+      url: new URL('/about/', Astro.site).href, sameAs: [owner.github, owner.linkedin].filter(Boolean),
+    },
+    ...schema,
+  ],
+};
 const hasPosts = (await getCollection('blog', ({ data }) => !data.draft)).length > 0;
 const stars = Object.values(await stats).reduce((n, s) => n + (s.stars ?? 0), 0);
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
@@ -18,13 +49,22 @@ const here = (p: string) => (path === p ? 'page' : undefined);
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>{title}</title>
   <meta name="description" content={description} />
-  <link rel="canonical" href={canonical} />
+  {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+  <meta property="og:site_name" content="m314" />
   <meta property="og:title" content={title} />
   <meta property="og:description" content={description} />
   <meta property="og:url" content={canonical} />
   <meta property="og:type" content="website" />
+  <meta property="og:image" content={imageUrl} />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content={imageAlt} />
+  <meta name="twitter:card" content="summary_large_image" />
   <meta name="theme-color" content="#0f0f0f" />
+  <link rel="icon" href="/favicon.ico" sizes="32x32" />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <script type="application/ld+json" set:html={JSON.stringify(graph)} />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Bricolage+Grotesque:opsz,wght@12..96,400..800&display=swap" rel="stylesheet" />
@@ -44,8 +84,8 @@ const here = (p: string) => (path === p ? 'page' : undefined);
       <a href="/" aria-current={here('/')}>Home</a>
       <a href="/#tools">Tools</a>
       <a href="/#store">Store</a>
-      {hasPosts && <a href="/blog" aria-current={here('/blog')}>Writing</a>}
-      <a href="/about" aria-current={here('/about')}>About</a>
+      {hasPosts && <a href="/blog/" aria-current={here('/blog')}>Writing</a>}
+      <a href="/about/" aria-current={here('/about')}>About</a>
     </nav>
     <div class="head-end">
       <a class="gh" href={org} aria-label={`m314 on GitHub${stars > 0 ? `, ${stars} stars` : ''}`}>
@@ -69,9 +109,9 @@ const here = (p: string) => (path === p ? 'page' : undefined);
             <span><strong>m314</strong><small>Made by {owner.name}</small></span>
           </a>
           <nav aria-label="Footer">
-            {projects.filter((p) => p.repo).map((p) => <a href={`/${p.slug}`}>{p.slug}</a>)}
+            {projects.filter((p) => p.repo).map((p) => <a href={`/${p.slug}/`}>{p.slug}</a>)}
             <a href="/#store">Store</a>
-            <a href="/about">About</a>
+            <a href="/about/">About</a>
             <a href={org}>GitHub</a>
             <a href={`mailto:${owner.email}`}>{owner.email}</a>
           </nav>
