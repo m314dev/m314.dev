@@ -16,3 +16,8 @@ for (const key of ['own', 'other']) {
 // pushed 30 s late, the own subtitle is found 30 s early
 const pushed = slide(run.own.cues.map((c) => c + 30), run.onsets, run.duration);
 console.log('own +30s', verdict(pushed, run.own.file, run.minSigma, run.minLift).line);
+
+// a rejection names the gate that failed, never one that passed
+const other = slide(run.other.cues, run.onsets, run.duration);
+assert.match(verdict(other, run.other.file, 4, 0.25).line, /lift 18 pts, need 25/);
+assert.match(verdict(other, run.other.file, 6.5, 0.05).line, /sigma 4\.4, need 6\.5/);

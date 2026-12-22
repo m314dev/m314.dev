@@ -20,6 +20,7 @@ const { version } = (await stats)[tool.slug] ?? {};
 
 const url = new URL(`/${tool.slug}/`, Astro.site).href;
 const home = new URL('/', Astro.site).href;
+const contents = headings.filter((h) => h.depth === 2);
 const isLibrary = !tool.tag.includes('CLI');
 const schema = [
   {
@@ -49,84 +50,116 @@ const schema = [
   imageAlt={`${tool.slug}: ${tool.short}`}
   schema={schema}
 >
-  <section class="top wrap" aria-labelledby="tool-title">
-    <div class="top-text">
-      <h1 id="tool-title" class="nameart" data-rise>{doc.data.title}</h1>
-      <div data-rise style="--i:1"><Badges p={tool} /></div>
-      <p class="top-line" data-rise style="--i:2">{tool.line}</p>
-      <p class="top-facts" data-rise style="--i:2">{tool.tag} · {tool.facts}{version && ` · ${version}`}</p>
-      <div class="top-install" data-rise style="--i:3"><Install tool={tool} /></div>
-      <p class="top-actions" data-rise style="--i:4">
-        <a class="btn" href={doc.data.repo}>Source on GitHub</a>
-        {version && <a class="btn ghost" href={`${doc.data.repo}/releases`}>Releases</a>}
-      </p>
-    </div>
-    {tool.art && art[tool.art] && (
-      <div class="top-art" aria-hidden="true">
-        <Image class="bob" src={art[tool.art]} widths={[400, 800]} sizes="(max-width: 860px) 60vw, 420px" alt="" loading="eager" />
+  <section class="top on-field" aria-labelledby="tool-title">
+    <div class="wrap top-in">
+      <div class="top-text">
+        <h1 id="tool-title" class="nameart" data-rise>{doc.data.title}</h1>
+        <div data-rise style="--i:1"><Badges p={tool} /></div>
+        <p class="top-line" data-rise style="--i:2">{tool.line}</p>
+        <p class="top-facts" data-rise style="--i:2">{tool.tag} · {tool.facts}{version && ` · ${version}`}</p>
+        <div class="top-install" data-rise style="--i:3"><Install tool={tool} /></div>
+        <p class="actions" data-rise style="--i:4">
+          <a class="btn" href={doc.data.repo}>Source on GitHub</a>
+          {version && <a class="btn ghost" href={`${doc.data.repo}/releases`}>Releases</a>}
+        </p>
       </div>
-    )}
+      {tool.art && art[tool.art] && (
+        <Image class="top-art" src={art[tool.art]} widths={[400, 800]} sizes="(max-width: 860px) 50vw, 440px" alt="" loading="eager" data-rise style="--i:2" />
+      )}
+    </div>
   </section>
 
   <div class:list={['run wrap', { grid: tool.slug === 'subapi' }]} role="group" aria-label={`What ${tool.slug} printed and produced`}>
-    <Run slug={tool.slug} sizes="(max-width: 860px) 90vw, 560px" reveal />
+    <Run slug={tool.slug} sizes="(max-width: 860px) 90vw, 630px" reveal />
+    {tool.slug === 'm314dl' && <p class="run-note">A run over the public internet, where the connection sets the pace. The <a class="link" href="#benchmarks">benchmark</a> takes the connection out and times the tools.</p>}
   </div>
 
   {tool.slug === 'm314ss' && <Check />}
 
-  <div class="doc wrap card">
-    <nav class="toc" aria-label="On this page">
-      <p class="toc-title">On this page</p>
-      <ul>{headings.filter((h) => h.depth === 2).map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}</ul>
-    </nav>
-    <article class="prose">
-      <Content />
-    </article>
+  <div class="doc section field on-paper">
+    <div class="wrap doc-in">
+      <details class="toc-small">
+        <summary>On this page</summary>
+        <ul>{contents.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}</ul>
+      </details>
+      <nav class="toc" aria-label="On this page">
+        <p class="toc-title">On this page</p>
+        <ul>{contents.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}</ul>
+      </nav>
+      <article class="prose">
+        <Content />
+      </article>
+    </div>
   </div>
 </Base>
 
+<script>
+  // on a phone the contents list sticks to the top; put it away once a section is chosen
+  const small = document.querySelector<HTMLDetailsElement>('.toc-small');
+  small?.addEventListener('click', (e) => { if ((e.target as Element).closest('a')) small.open = false; });
+</script>
+
 <style>
-  .top { display: grid; grid-template-columns: 1.2fr 0.8fr; align-items: center; gap: 32px; padding-block: 24px 16px; }
-  .top-text { display: flex; flex-direction: column; align-items: flex-start; gap: 18px; }
-  .top h1 { font-size: clamp(3.25rem, 1.6rem + 6vw, 7rem); }
-  .top-line { max-width: 34em; font-size: var(--step-lead); line-height: 1.35; }
+  .top { overflow: clip; }
+  .top-in { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.7fr); align-items: end; gap: 32px clamp(24px, 5vw, 80px); padding-top: clamp(8px, 1.4vw, 20px); }
+  .top-text { display: flex; flex-direction: column; align-items: flex-start; gap: 20px; padding-bottom: clamp(48px, 6vw, 88px); }
+  .top h1 { font-size: clamp(3.5rem, 1.6rem + 7.4vw, 8.5rem); }
+  .top-line { max-width: 32em; font-size: var(--step-lead); line-height: 1.35; }
   .top-facts { font-size: var(--step-small); color: var(--soft); }
-  .top-install { width: min(560px, 100%); }
-  .top-actions { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
-  .top-art :global(img) { width: 100%; height: auto; filter: var(--glow); }
-  @media (max-width: 860px) { .top { grid-template-columns: 1fr; } .top-art { order: -1; width: min(60%, 300px); } }
+  .top-install { width: min(640px, 100%); }
+  .top-art { width: 100%; height: auto; }
+  @media (max-width: 860px) {
+    .top-in { grid-template-columns: minmax(0, 1fr); }
+    .top-text { padding-bottom: 0; }
+    .top-art { width: min(58%, 280px); justify-self: end; margin-right: 6%; }
+  }
 
   /* what the tool printed, then what it made */
-  .run { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 72px; }
-  .run > :global(*) { border-radius: 14px; }
+  .run { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; margin-top: clamp(48px, 6vw, 88px); }
+  .run > :global(pre), .run > :global(img) { border-radius: 16px; }
   .run > :global(pre:first-child) { grid-column: 1 / -1; }
   .run :global(.frame) { aspect-ratio: 960 / 410; object-fit: cover; }
   .run.grid > :global(pre:first-child) { grid-column: auto; }
-  .run.grid > :global(*) { min-height: 200px; }
-  @media (max-width: 760px) { .run, .run.grid { grid-template-columns: minmax(0, 1fr); } .run.grid > :global(*) { min-height: 0; } }
+  .run-note { grid-column: 1 / -1; font-size: var(--step-small); color: var(--soft); }
+  @media (max-width: 760px) { .run, .run.grid { grid-template-columns: minmax(0, 1fr); gap: 14px; } }
 
-  /* the README, on a cream sheet: contents on the left, the text beside it */
-  .doc { margin-top: var(--gap-section); background: var(--cream); color: var(--ink); display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 48px; padding: clamp(24px, 4vw, 56px); }
-  .toc { position: sticky; top: 24px; align-self: start; max-height: calc(100svh - 48px); overflow-y: auto; }
+  /* the README on paper: contents on the left, or stuck to the top on a phone, and the text */
+  .doc-in { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: clamp(32px, 6vw, 96px); }
+  .toc { position: sticky; top: 28px; align-self: start; max-height: calc(100svh - 56px); overflow-y: auto; }
   .toc-title { font-size: var(--step-small); font-weight: 700; margin-bottom: 12px; }
-  .toc ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; font-size: var(--step-small); }
-  .toc a { text-decoration: none; color: var(--ink-soft); transition: color var(--t-hover) ease; }
-  .toc a:focus-visible, .toc a:hover { color: var(--blue); }
-  @media (max-width: 860px) { .doc { display: block; } .toc { display: none; } }
+  .toc ul, .toc-small ul { list-style: none; padding: 0; margin: 0; }
+  .toc a { display: block; padding: 5px 0; font-size: var(--step-small); text-decoration: none; color: var(--soft); transition: color var(--t-hover) ease; }
+  .toc a:focus-visible { outline-offset: -3px; }
+  .toc a:focus-visible, .toc a:hover { color: var(--accent-shade); }
+  .toc-small { display: none; }
+  @media (max-width: 860px) {
+    .doc.field { padding-top: 0; }
+    .doc-in { display: block; }
+    .toc { display: none; }
+    .toc-small { display: block; position: sticky; top: 0; z-index: 5; margin: 0 calc(-1 * var(--pad)) 40px; background: var(--field); color: var(--white); --focus: var(--accent); }
+    .toc-small summary { min-height: 52px; padding: 14px var(--pad); font-weight: 700; cursor: pointer; }
+    .toc-small summary:focus-visible, .toc-small a:focus-visible { outline-offset: -4px; }
+    .toc-small ul { max-height: 60svh; overflow-y: auto; padding: 0 var(--pad) 14px; }
+    .toc-small a { display: block; padding: 10px 0; text-decoration: none; }
+  }
 
-  .prose { min-width: 0; max-width: 720px; }
+  .prose { min-width: 0; max-width: 760px; }
   .prose > :global(:first-child) { margin-top: 0; }
-  .prose :global(h2) { font-size: clamp(1.875rem, 1.4rem + 1.6vw, 2.75rem); margin: 88px 0 20px; scroll-margin-top: 24px; }
-  .prose :global(h3) { font-size: var(--step-lead); letter-spacing: -0.02em; margin: 56px 0 12px; }
+  .prose :global(h2) { font-size: clamp(1.875rem, 1.4rem + 1.8vw, 3rem); margin: 88px 0 20px; scroll-margin-top: 28px; }
+  .prose :global(h3) { font-size: var(--step-lead); letter-spacing: -0.02em; line-height: 1.15; margin: 56px 0 12px; scroll-margin-top: 28px; }
+  .prose :global(h4) { font-size: var(--step-body); letter-spacing: -0.01em; line-height: 1.2; margin: 36px 0 10px; scroll-margin-top: 28px; }
+  @media (max-width: 860px) { .prose :global(:is(h2, h3, h4)) { scroll-margin-top: 76px; } }
   .prose :global(p), .prose :global(ul), .prose :global(ol), .prose :global(table) { margin: 0 0 18px; }
   .prose :global(li) { margin-bottom: 6px; }
-  .prose :global(a) { color: var(--blue-deep); text-decoration: underline; text-underline-offset: 0.2em; }
-  .prose :global(:not(pre) > code) { font-size: 0.86em; background: #e6ead9; padding: 0.1em 0.35em; border-radius: 5px; }
-  .prose :global(pre) { padding: 18px 20px; margin: 0 0 22px; overflow-x: auto; font-size: 13px; line-height: 1.6; border-radius: 12px; background: var(--code-bg) !important; }
+  .prose :global(li::marker) { color: var(--accent-shade); }
+  .prose :global(a) { color: var(--accent-shade); text-decoration: underline; text-underline-offset: 0.2em; }
+  .prose :global(:not(pre) > code) { font-size: 0.86em; background: var(--paper-down); padding: 0.1em 0.35em; border-radius: 6px; overflow-wrap: anywhere; }
+  .prose :global(pre) { padding: 18px 20px; margin: 0 0 22px; overflow-x: auto; font-size: 13px; line-height: 1.6; border-radius: 14px; }
   .prose :global(table) { border-collapse: collapse; width: 100%; font-size: var(--step-small); display: block; overflow-x: auto; }
-  .prose :global(th), .prose :global(td) { padding: 10px 16px 10px 0; text-align: left; vertical-align: top; }
-  .prose :global(tr:nth-child(even) td) { background: #edf0e3; }
+  .prose :global(th), .prose :global(td) { padding: 11px 18px 11px 12px; text-align: left; vertical-align: top; }
+  .prose :global(thead th:empty) { padding: 0; }
+  .prose :global(tr:nth-child(odd) td) { background: var(--paper-down); }
   .prose :global(th) { font-weight: 700; }
-  .prose :global(img) { height: auto; margin: 8px 0 20px; }
-  .prose :global(blockquote) { background: #edf0e3; padding: 16px 20px; margin: 0 0 18px; border-radius: 12px; }
+  .prose :global(blockquote) { background: var(--paper-down); padding: 18px 22px; margin: 0 0 18px; border-radius: 14px; }
+  .prose :global(blockquote p:last-child) { margin: 0; }
 </style>

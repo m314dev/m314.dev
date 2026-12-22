@@ -23,7 +23,7 @@ const { Content } = await render(post);
   time { display: block; margin: 16px 0 48px; color: var(--soft); font-size: var(--step-small); }
   .prose :global(h2) { font-size: var(--step-lead); margin: 48px 0 14px; }
   .prose :global(p), .prose :global(ul), .prose :global(ol) { margin: 0 0 18px; }
-  .prose :global(:not(pre) > code) { font-size: 0.86em; background: rgba(255,255,255,0.14); padding: 0.1em 0.35em; }
-  .prose :global(pre) { padding: 16px; margin: 0 0 20px; overflow-x: auto; font-size: 13px; background: var(--code-bg) !important; }
+  .prose :global(:not(pre) > code) { font-size: 0.86em; background: var(--coal-up); padding: 0.1em 0.35em; border-radius: 6px; }
+  .prose :global(pre) { padding: 16px; margin: 0 0 20px; overflow-x: auto; font-size: 13px; border-radius: 14px; }
   .prose :global(img) { height: auto; }
 </style>

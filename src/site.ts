@@ -46,7 +46,7 @@ export const projects: Project[] = [
     tag: 'CLI',
     short: 'Downloads HLS and DASH, decrypting as it goes',
     line: 'Downloads HLS and DASH and decrypts CENC and cbcs with the keys you supply, in the same pass. There is no mp4decrypt step.',
-    facts: 'MIT · Linux, macOS, Windows',
+    facts: 'MIT · Linux, macOS, Windows · needs FFmpeg to mux',
     install: [
       { label: 'Homebrew', cmd: 'brew install m314dev/tap/m314dl' },
       { label: 'Scoop', cmd: 'scoop bucket add m314dev https://github.com/m314dev/scoop-bucket\nscoop install m314dl' },
@@ -73,15 +73,18 @@ export const projects: Project[] = [
     tag: 'CLI · library',
     short: 'Checks a subtitle against the audio, then syncs it',
     line: 'Listens to a video’s audio to decide whether a subtitle belongs to it. If it does, it fixes the timing. If not, it writes nothing.',
-    facts: 'MIT · needs FFmpeg',
+    facts: 'MIT · Linux, macOS, Windows · needs FFmpeg',
     install: [
-      { label: 'Command line', cmd: 'go install github.com/m314dev/m314ss/cmd/m314ss@latest' },
-      { label: 'Library', cmd: 'go get github.com/m314dev/m314ss' },
+      { label: 'Homebrew', cmd: 'brew install m314dev/tap/m314ss' },
+      { label: 'Scoop', cmd: 'scoop bucket add m314dev https://github.com/m314dev/scoop-bucket\nscoop install m314ss' },
+      { label: 'Go', cmd: 'go install github.com/m314dev/m314ss/cmd/m314ss@latest' },
+      { label: 'Docker', cmd: 'docker run --rm -v "$PWD:/data" ghcr.io/m314dev/m314ss -srt subtitle.srt -video movie.mkv' },
+      { label: 'Go library', cmd: 'go get github.com/m314dev/m314ss' },
     ],
     features: [
       'Lines up cue starts with speech found in the audio, never with filenames',
       'Rejects a subtitle unless sigma clears 6.5 and lift clears 5 points',
-      'Fixes offsets up to ±120 s and 23.976, 24 and 25 fps drift',
+      'Fixes a late subtitle, 23.976, 24 and 25 fps drift, and ad-break cuts',
       'Finds candidates on SubDL and OpenSubtitles through subapi',
     ],
   },
@@ -96,10 +99,11 @@ export const projects: Project[] = [
     year: 2026,
     repo: `${org}/subapi`,
     tag: 'Go library',
-    short: 'SubDL and OpenSubtitles from Go',
-    line: 'One Source interface for SubDL and OpenSubtitles. Find returns candidates, and nothing downloads until you call Fetch.',
-    facts: 'MIT · standard library only',
-    install: [{ label: 'Go', cmd: 'go get github.com/m314dev/subapi' }],
+    short: 'SubDL, Wyzie and OpenSubtitles from Go',
+    line: 'One Source interface for SubDL, Wyzie and OpenSubtitles. Find returns candidates, and nothing downloads until you call Fetch.',
+    facts: 'MIT · one dependency, for .rar packs',
+    // @main until subapi is tagged again: v0.1.0 still declares its old module path, so a plain `go get` fails
+    install: [{ label: 'Go', cmd: 'go get github.com/m314dev/subapi@main' }],
     features: [
       'Search by TMDB id, IMDb id, or title and year',
       'Season packs opened to the episode you asked for, never a neighbour',
@@ -110,7 +114,7 @@ export const projects: Project[] = [
   // A paid project looks like this; it shows in the list and under "For sale" in the store.
   // {
   //   slug: 'name', kind: 'paid', price: '$49', terms: 'one-time, one server', what: 'three word descriptor',
-  //   tags: ['Runs', 'All night'], art: 'name', // a character png in src/assets/art
+  //   tags: ['Runs', 'All night'], art: 'name', // a character png in src/assets/art, drawn with scripts/character.txt
   //   year: 2027, tag: 'Server', short: '…', line: '…', facts: '…', buy: 'https://checkout-link',
   //   install: [], features: ['…'],
   // },

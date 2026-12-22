@@ -13,26 +13,18 @@ const code = only !== 'frames';
   <pre class={`term ${cls}`} data-ui {...motion(0)}><span class="dim">$</span> m314dl -o sintel.mp4 https://storage.googleapis.com/shaka-demo-assets/sintel-mp4-only/dash.mpd
 selected: 26.10.5 video 1280x546 2622kbps avc1.4d401f (26)
 selected: 12.11.0 audio 132kbps mp4a.40.2 [en] (12)
-selected: 0.0.0 subtitles 0kbps [nl] (0)
 selected: 1.1.0 subtitles 0kbps [en] (1)
-selected: 2.2.0 subtitles 0kbps [fr] (2)
-selected: 3.3.0 subtitles 0kbps [de] (3)
-selected: 4.4.0 subtitles 0kbps [it] (4)
-selected: 5.5.0 subtitles 0kbps [pl] (5)
-selected: 6.6.0 subtitles 0kbps [pt] (6)
-selected: 7.7.0 subtitles 0kbps [ru] (7)
-selected: 8.8.0 subtitles 0kbps [es] (8)
-selected: 9.9.0 subtitles 0kbps [vi] (9)
+<span class="dim">… and nine more subtitle tracks</span>
 100.0% | 456/456 segs | 291.7MiB | 1.0MiB/s
-done: sintel.mp4 (291.7MiB, 2m17s at 2.1MiB/s)</pre>
+<span class="ok">done: sintel.mp4 (291.7MiB, 2m17s at 2.1MiB/s)</span></pre>
 )}
 {code && slug === 'm314ss' && (
-  <pre class={`term ${cls}`} data-ui {...motion(0)}><span class="dim">$</span> m314ss -srt sintel_en.srt -video sintel.mp4
-sintel_en.synced.srt  (sigma 7.1, -0.10s)
-<span class="dim">$</span> m314ss -srt sintel_ru.srt -video sintel.mp4
-sintel_ru.synced.srt  (sigma 7.1, -0.10s)
-<span class="dim">$</span> m314ss -srt tos_en.srt -video sintel.mp4
-subtitle does not fit this video (sigma 4.4, need 6.5)</pre>
+  <pre class={`term ${cls}`} data-ui {...motion(0)}><span class="dim">$</span> m314ss -srt sintel_en.srt <span class="nb">-video sintel.mp4</span>
+<span class="ok">sintel_en.synced.srt  (sigma 7.1, -0.10s)</span>
+<span class="dim">$</span> m314ss -srt sintel_ru.srt <span class="nb">-video sintel.mp4</span>
+<span class="ok">sintel_ru.synced.srt  (sigma 7.1, -0.10s)</span>
+<span class="dim">$</span> m314ss -srt tos_en.srt <span class="nb">-video sintel.mp4</span>
+<span class="no">subtitle does not fit this video (sigma 4.4, need 6.5)</span></pre>
 )}
 {code && slug === 'subapi' && (
   <>

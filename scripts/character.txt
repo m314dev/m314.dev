@@ -1,0 +1,19 @@
+Use the built-in image_gen tool exactly once to make ONE image, then copy the resulting PNG to ./out.png in the
+current directory. Do nothing else: no other files, no code, no commentary.
+
+SUBJECT: <what the character is, what it holds and what it is doing. Pick something the tool really does:
+m314dl is a film reel hugging a key because it decrypts, m314ss is an owl in headphones because it listens,
+subapi is a puppy carrying cards because it fetches.>
+
+STYLE: a new member of the same toy family as the attached character. Same polished glossy 3D vinyl-toy render,
+same proportions, same simple friendly face, soft studio light from the upper left.
+
+THE COLOUR KIT, shared by the whole cast, three materials and nothing else:
+- marigold yellow #FFC53D: the body. Its shadows go to warm amber #D9921A.
+- cream #F7EFE0: the second material.
+- charcoal #33302D: small dark details. Eyes near-black. Cheeks a slightly deeper amber #F0A02C.
+No other colours, including in shadows and reflections. The shape and the prop tell it apart, never a new colour.
+
+BACKGROUND: real transparent background (alpha channel). No floor, no ground shadow, no glow, no halo. Clean
+anti-aliased edges. Standing on its feet, whole subject inside the frame with a small margin. No text, no letters,
+no logos, no watermark.

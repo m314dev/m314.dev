@@ -21,9 +21,23 @@ Owner details and links (name, CV, LinkedIn, sponsor) live in `src/site.ts`; an 
 `src/content/blog/*.md` with `title`, `description` and `date` in the front matter; the Writing link
 appears once one is published.
 
-Projects, free and paid, are listed in `src/site.ts`; a paid one needs `kind: 'paid'`, a `price` and a `buy`
-link, and shows in the project list and under "For sale" in the store. The frames on the site are cut from three Blender open films
-that m314dl downloaded; they live in `src/assets/frames` and are picked in `src/frames.ts`.
+Projects, free and paid, are listed in `src/site.ts`. A free one also needs its line in `scripts/sync-docs.mjs` (that is
+where its page gets its text) and one in `scripts/og.mjs`. A paid one needs `kind: 'paid'`, a `price` and a `buy`
+link, and adds a Store section to the home page (with a link in the header) as soon as one exists. The benchmark
+figures on the home page are read from the table in m314dl's docs (`src/bench.ts`), so `npm run sync-docs` updates them.
+
+A new project gets its own character but never its own colour: the whole cast is marigold, cream and charcoal, and the
+shape and the prop tell them apart. Fill in the subject in `scripts/character.txt`, then draw it with the Codex CLI,
+passing an existing character so the family resemblance holds:
+
+```sh
+mkdir -p /tmp/character && cp src/assets/art/dl.png /tmp/character/ref.png && cp scripts/character.txt /tmp/character/
+(cd /tmp/character && codex exec --skip-git-repo-check -s workspace-write --image=ref.png - < character.txt)
+magick /tmp/character/out.png -trim +repage src/assets/art/<name>.png   # then set art: '<name>' in src/site.ts
+```
+
+The frames on the site are cut from three Blender open films that m314dl downloaded; they live in `src/assets/frames`
+and are picked in `src/frames.ts`.
 
 The subtitle check on the home page and the m314ss page re-runs m314ss v0.1.0's offset search in the browser
 (`src/check.ts`, a line-for-line port) on the speech onsets and cue starts m314ss found in Sintel, saved in

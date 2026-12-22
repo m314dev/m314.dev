@@ -5,119 +5,104 @@ import { Image } from 'astro:assets';
 import run from '../data/m314ss-sintel.json';
 import { slide, verdict, chart, signed, CW, CH } from '../check';
 import { frames } from '../frames';
-import { art } from '../art';
 
 const r = slide(run.own.cues, run.onsets, run.duration);
 const v = verdict(r, run.own.file, run.minSigma, run.minLift);
 const c = chart(r, run.minSigma);
 const still = frames['ss-sintel-0211'];
+const id = 'check';
 ---
-<section id="check" class="check wrap" aria-labelledby="check-title">
+<section id="check" class="check section wrap" aria-labelledby="check-title">
   <div class="check-head">
-    <Image class="owl bob" src={art.ss} widths={[200, 400]} sizes="150px" alt="" />
-    <h2 id="check-title" data-reveal>Does this subtitle fit?</h2>
+    <h2 id="check-title" class="sec-title" data-reveal>Does this subtitle fit?</h2>
     <p data-reveal style="--i:1">
       m314ss heard {run.onsets.length} places where someone starts to speak in Sintel, then slid the subtitle’s {run.own.cues.length} cue
       starts across them, every 0.05 s from −120 s to +120 s. The same search runs here each time you move something.
+      Start with “Push it by”: make the subtitle a minute late and the spike moves to meet it.
     </p>
   </div>
 
   <div class="panel card" data-ui data-check data-reveal style="--i:2">
     <div class="demo">
-      <Image class="frame still" src={still.img} widths={[480, 960]} sizes="(max-width: 760px) 100vw, 470px" alt={still.alt} />
+      <Image class="frame still" src={still.img} widths={[480, 960]} sizes="(max-width: 900px) 92vw, 720px" alt={still.alt} />
       <svg class="chart" viewBox={`0 0 ${CW} ${CH}`} role="img" aria-label="Share of cue starts that land on speech, at every offset tried">
         <line class="gate" x1="0" x2={CW} y1={c.gateY} y2={c.gateY} data-gate />
         <line class="base" x1="0" x2={CW} y1={c.baseY} y2={c.baseY} data-base />
         <polyline class="curve" points={c.points} data-curve />
-        <circle class="peak" cx={c.peakX} cy={c.peakY} r="5" data-peak />
+        <circle class="peak" cx={c.peakX} cy={c.peakY} r="6" data-peak />
       </svg>
       <p class="axis" aria-hidden="true"><span>−120 s</span><span>0</span><span>+120 s</span></p>
       <p class="key"><span class="k-gate">what sigma needs</span><span class="k-base">chance</span></p>
-      <pre class="cli" aria-live="polite"><span class="dim">$</span> m314ss -srt <span data-out="file">{run.own.file}</span> -video sintel.mp4
-<span data-out="line">{v.line}</span></pre>
-      <a class="link arrow more" href="/m314ss/#how-matching-works">How matching works</a>
     </div>
 
     <div class="controls">
       <div class="row live">
-        <span class="name" id="sub-label">Subtitle</span>
-        <div class="seg" role="radiogroup" aria-labelledby="sub-label">
-          <button type="button" role="radio" aria-checked="true" data-sub="own">Sintel’s</button>
-          <button type="button" role="radio" aria-checked="false" data-sub="other">Tears of Steel’s</button>
+        <span class="name" id={`${id}-sub`}>Subtitle from</span>
+        <div class="pick seg" role="radiogroup" aria-labelledby={`${id}-sub`}>
+          <label><input class="sr-only" type="radio" name={`${id}-sub`} value="own" checked />Sintel</label>
+          <label><input class="sr-only" type="radio" name={`${id}-sub`} value="other" />Tears of Steel</label>
         </div>
       </div>
-      <label class="row live"><span class="name">Push it by</span><input type="range" min="-90" max="90" step="0.5" value="0" data-in="push" /><output data-out="push">0.0 s</output></label>
-      <label class="row live"><span class="name">Sigma needed</span><input type="range" min="3" max="9" step="0.1" value={run.minSigma} data-in="sigma" /><output data-out="minSigma">{run.minSigma.toFixed(1)}</output></label>
-      <label class="row live"><span class="name">Lift needed</span><input type="range" min="0" max="40" step="1" value={run.minLift * 100} data-in="lift" /><output data-out="minLift">{run.minLift * 100} pts</output></label>
-      <p class="row"><span class="name">Cue starts judged</span><b data-out="judged">{r.judged}</b></p>
-      <p class="row"><span class="name">Best offset</span><b data-out="offset">{signed(r.offset, 2)} s</b></p>
-      <p class="row"><span class="name">Sigma</span><b data-out="sigma">{r.sigma.toFixed(1)}</b></p>
-      <p class="row"><span class="name">Lift over chance</span><b data-out="lift">{signed(r.lift * 100, 0)} pts</b></p>
+      <div class="row slide live"><label class="name" for={`${id}-push`}>Push it by</label><input id={`${id}-push`} type="range" min="-90" max="90" step="0.5" value="0" data-in="push" aria-valuetext="0.0 s" /><b data-out="push">0.0 s</b></div>
+      <div class="row slide live"><label class="name" for={`${id}-sigma`}>Sigma needed</label><input id={`${id}-sigma`} type="range" min="3" max="9" step="0.1" value={run.minSigma} data-in="sigma" /><b data-out="minSigma">{run.minSigma.toFixed(1)}</b></div>
+      <div class="row slide live"><label class="name" for={`${id}-lift`}>Lift needed</label><input id={`${id}-lift`} type="range" min="0" max="60" step="1" value={run.minLift * 100} data-in="lift" aria-valuetext={`${run.minLift * 100} points`} /><b data-out="minLift">{run.minLift * 100} pts</b></div>
+      <dl class="found">
+        <div><dt>Best offset</dt><dd data-out="offset">{signed(r.offset, 2)} s</dd></div>
+        <div><dt>Sigma</dt><dd data-out="sigma">{r.sigma.toFixed(1)}</dd></div>
+        <div><dt>Lift over chance</dt><dd data-out="lift">{signed(r.lift * 100, 0)} pts</dd></div>
+      </dl>
+      <pre class="term cli"><span class="dim">$</span> m314ss -srt <span data-out="file">{run.own.file}</span> <span class="nb">-video sintel.mp4</span>
+<span class="line" data-out="line">{v.line}</span></pre>
+      <p class="sr-only" role="status" data-said></p>
+      <a class="link more" href="/m314ss/#how-matching-works">How matching works</a>
     </div>
   </div>
-
-  <p class="check-start" data-reveal>Start with “Push it by”: make the subtitle a minute late and the spike moves to meet it.</p>
 </section>
 
 <style>
-  .check { margin-top: var(--gap-section); }
-  .check-head { display: grid; grid-template-columns: auto 1fr; column-gap: clamp(16px, 3vw, 36px); align-items: center; }
-  .owl { grid-row: span 2; width: clamp(96px, 12vw, 150px); height: auto; }
-  .check-head h2 { font-size: var(--step-head); }
-  .check-head p { margin-top: 12px; max-width: 34em; color: var(--soft); }
+  .check-head { display: grid; grid-template-columns: 1fr 1fr; gap: 20px clamp(28px, 5vw, 72px); align-items: end; }
+  .check-head p { color: var(--soft); max-width: 40em; }
 
-  /* the instrument: coal panel, demonstration left, controls right */
-  .panel { margin-top: 36px; display: grid; grid-template-columns: 60fr 40fr; background: var(--coal); color: var(--white); }
-  .demo { display: flex; flex-direction: column; gap: 14px; padding: 26px; }
-  .still { aspect-ratio: 960 / 410; object-fit: cover; border-radius: 12px; }
+  /* the instrument: what was found on the left, the controls and the verdict on the right */
+  .panel { margin-top: 40px; display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); background: var(--coal); }
+  .demo { display: flex; flex-direction: column; gap: 14px; padding: clamp(16px, 2.2vw, 30px); }
+  .still { aspect-ratio: 960 / 410; object-fit: cover; border-radius: 14px; }
   .chart { width: 100%; height: auto; overflow: visible; margin-top: 8px; }
   .curve { fill: none; stroke: var(--white); stroke-width: 1.5; stroke-linejoin: round; }
-  .base { stroke: #8f94a1; stroke-width: 1; stroke-dasharray: 2 5; }
-  .gate { stroke: var(--lime); stroke-width: 1.5; stroke-dasharray: 6 5; }
-  .peak { fill: var(--lime); stroke: var(--black); stroke-width: 2; transition: cx 400ms var(--ease-out), cy 400ms var(--ease-out); }
-  .fails .peak { fill: var(--coral); }
-  .axis, .key { display: flex; justify-content: space-between; font-size: var(--step-small); color: #b9bdc8; }
+  .base { stroke: var(--code-dim); stroke-width: 1; stroke-dasharray: 2 5; }
+  .gate { stroke: var(--accent); stroke-width: 1.5; stroke-dasharray: 6 5; }
+  .peak { fill: var(--accent); stroke: var(--coal); stroke-width: 2; }
+  @media (prefers-reduced-motion: no-preference) { .peak { transition: cx 400ms var(--ease-out), cy 400ms var(--ease-out); } }
+  .fails .peak { fill: var(--no); }
+  .axis, .key { display: flex; justify-content: space-between; font-size: var(--step-small); color: var(--soft); }
   .key { justify-content: flex-start; gap: 20px; }
-  .key span::before { content: ''; display: inline-block; width: 14px; height: 3px; margin: 0 8px 0.25em 0; vertical-align: middle; background: #8f94a1; border-radius: 2px; }
-  .key .k-gate::before { background: var(--lime); }
-  .cli { margin: 4px 0 0; padding: 14px 16px; background: var(--black); color: #e9ecf2; border-radius: 12px; font-size: 13px; line-height: 1.6; white-space: pre-wrap; word-break: break-all; }
-  .cli .dim { color: #8f94a1; }
-  .fails .cli [data-out='line'] { color: var(--coral); }
-  .panel:not(.fails) .cli [data-out='line'] { color: var(--lime); }
-  .more { margin-top: auto; font-size: var(--step-small); align-self: flex-start; color: var(--white); }
+  .key span::before { content: ''; display: inline-block; width: 16px; height: 4px; margin: 0 8px 0.2em 0; vertical-align: middle; background: var(--code-dim); border-radius: 2px; }
+  .key .k-gate::before { background: var(--accent); }
 
-  .controls { background: #24262c; padding: 22px 20px; display: flex; flex-direction: column; }
-  .row { min-height: 46px; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 10px; font-size: var(--step-small); color: #b9bdc8; }
-  .row b { font-weight: 700; color: var(--white); }
-  label.row { grid-template-columns: 1fr 84px 52px; cursor: pointer; }
-  label.row:has(input:focus-visible) .name { color: var(--white); }
-  output { color: var(--white); text-align: right; font-weight: 700; }
-  input[type='range'] { width: 100%; margin: 0; accent-color: var(--lime); cursor: pointer; }
-  .seg { display: flex; gap: 2px; padding: 3px; border-radius: 999px; background: var(--black); }
-  .seg button {
-    min-height: 30px; padding: 0 10px; border: 0; border-radius: 999px; background: transparent; color: #b9bdc8; cursor: pointer; font-weight: 600;
-    font-size: var(--step-small); transition: background-color var(--t-hover) ease, color var(--t-hover) ease, transform var(--t-press) var(--ease-out);
-  }
-  .seg button:active { transform: scale(0.95); }
-  .seg [aria-checked='true'] { background: var(--lime); color: var(--black); }
-  @media (hover: hover) and (pointer: fine) { .seg [aria-checked='false']:hover { color: var(--white); } }
+  .controls { background: var(--field); padding: clamp(18px, 2.2vw, 30px); display: flex; flex-direction: column; justify-content: space-between; gap: 6px; }
+  .row { min-height: 54px; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 12px; }
+  .slide { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr) 62px; }
+  .slide .name { cursor: pointer; }
+  .slide b { text-align: right; font-variant-numeric: tabular-nums; }
+  input[type='range'] { appearance: none; width: 100%; height: 32px; margin: 0; background: none; cursor: pointer; }
+  input[type='range']::-webkit-slider-runnable-track { height: 8px; border-radius: 999px; background: var(--code-dim); }
+  input[type='range']::-moz-range-track { height: 8px; border-radius: 999px; background: var(--code-dim); }
+  input[type='range']::-webkit-slider-thumb { appearance: none; width: 24px; height: 24px; margin-top: -8px; border-radius: 50%; background: var(--accent); }
+  input[type='range']::-moz-range-thumb { width: 24px; height: 24px; border: 0; border-radius: 50%; background: var(--accent); }
+  .seg { padding: 4px; border-radius: 999px; background: var(--field-deep); }
+  .seg label { min-height: 36px; padding: 0 13px; }
+  .found { margin: 14px 0; display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; gap: 12px; }
+  .found dt { font-size: var(--step-small); color: var(--soft); }
+  .found dd { margin: 2px 0 0; font-size: var(--step-lead); font-weight: 800; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+  .cli { background: var(--black); }
+  .line { color: var(--accent); }
+  .fails .line { color: var(--no); }
+  .more { margin-top: 10px; align-self: flex-start; }
   /* without script the controls do nothing, so only the numbers show */
   :global(html:not(.js)) .live { display: none; }
 
-  .check-start { margin-top: 18px; font-size: var(--step-small); color: var(--soft); }
-
   @media (max-width: 900px) {
-    .panel { grid-template-columns: minmax(0, 1fr); }
-    .controls { padding: 8px 20px 16px; }
-    .row { min-height: 52px; }
-    label.row { grid-template-columns: 1fr minmax(0, 120px) 52px; }
-  }
-  @media (max-width: 760px) {
-    .check-head { grid-template-columns: 1fr; }
-    .owl { grid-row: auto; width: 96px; margin-bottom: 12px; }
-    .demo { padding: 16px; }
-    /* on a phone the command line carries the numbers; only the four controls stay */
-    :global(.js) .row:not(.live) { display: none; }
+    .check-head, .panel { grid-template-columns: minmax(0, 1fr); }
   }
 </style>
 
@@ -129,12 +114,13 @@ const still = frames['ss-sintel-0211'];
     const q = <T extends Element = HTMLElement>(s: string) => box.querySelector<T>(s)!;
     const out = (k: string, text: string) => (q(`[data-out="${k}"]`).textContent = text);
     const input = (k: string) => Number(q<HTMLInputElement>(`[data-in="${k}"]`).value);
-    let sub: 'own' | 'other' = 'own';
+    const units = (k: string, text: string) => q(`[data-in="${k}"]`).setAttribute('aria-valuetext', text);
     let queued = false;
+    let telling: ReturnType<typeof setTimeout>;
 
     const draw = () => {
       queued = false;
-      const s = run[sub];
+      const s = run[q<HTMLInputElement>('[type="radio"]:checked').value as 'own' | 'other'];
       const push = input('push');
       const minSigma = input('sigma');
       const minLift = input('lift') / 100;
@@ -148,30 +134,25 @@ const still = frames['ss-sintel-0211'];
         q(`[data-${k}]`).setAttribute('y1', String(y));
         q(`[data-${k}]`).setAttribute('y2', String(y));
       }
+      const pushed = `${push === 0 ? '0.0' : signed(push, 1)} s`;
       out('file', s.file);
       out('line', v.line);
-      out('push', `${push === 0 ? '0.0' : signed(push, 1)} s`);
+      out('push', pushed);
+      units('push', pushed);
       out('minSigma', minSigma.toFixed(1));
       out('minLift', `${Math.round(minLift * 100)} pts`);
-      out('judged', String(r.judged));
+      units('lift', `${Math.round(minLift * 100)} points`);
       out('offset', `${signed(r.offset, 2)} s`);
       out('sigma', r.sigma.toFixed(1));
       out('lift', `${signed(r.lift * 100, 0)} pts`);
       box.classList.toggle('fails', !v.ok);
+      // a screen reader hears the verdict once, after the control has come to rest
+      clearTimeout(telling);
+      telling = setTimeout(() => (q('[data-said]').textContent = v.line), 700);
     };
-    const later = () => {
+    box.addEventListener('input', () => {
       if (!queued) requestAnimationFrame(draw);
       queued = true;
-    };
-
-    box.querySelectorAll('input').forEach((el) => el.addEventListener('input', later));
-    const subs = box.querySelectorAll<HTMLButtonElement>('[data-sub]');
-    subs.forEach((b) =>
-      b.addEventListener('click', () => {
-        sub = b.dataset.sub as 'own' | 'other';
-        subs.forEach((o) => o.setAttribute('aria-checked', String(o === b)));
-        later();
-      }),
-    );
+    });
   });
 </script>

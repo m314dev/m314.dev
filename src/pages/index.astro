@@ -3,306 +3,231 @@ import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import Badges from '../components/Badges.astro';
 import Check from '../components/Check.astro';
+import Clip from '../components/Clip.astro';
+import Contact from '../components/Contact.astro';
 import { projects, owner, stats } from '../site';
+import { dashCenc, tools, cases, wins } from '../bench';
 import { art } from '../art';
 import { frames } from '../frames';
 
-const dl = projects.find((p) => p.slug === 'm314dl')!;
-const ss = projects.find((p) => p.slug === 'm314ss')!;
-const open = projects.filter((p) => p.kind === 'open');
+const get = (slug: string) => projects.find((p) => p.slug === slug)!;
+const [dl, ss, api] = ['m314dl', 'm314ss', 'subapi'].map(get);
+const more = projects.filter((p) => p.kind === 'open' && ![dl, ss, api].includes(p));
 const paid = projects.filter((p) => p.kind === 'paid');
 const { version: dlVersion } = (await stats)['m314dl'] ?? {};
-
-// the toolbox grid: how many of 12 columns each card takes, in order
-const spans = [7, 5, 6, 6, 5, 7];
-const services = [
-  { name: 'Support', note: 'For a team running m314dl or m314ss in production.', price: 'Quote', href: '/about/#work', action: 'Ask' },
-  { name: 'Contract work', note: 'Streaming, packaging and subtitle work, to your brief.', price: 'Quote', href: '/about/#work', action: 'Ask' },
-];
+const slowest = Math.max(...dashCenc.times);
 ---
 <Base
   title="m314: video and subtitle software by Mohamed"
   description="m314 is Mohamed's software for video and subtitles: m314dl downloads and decrypts HLS and DASH, m314ss syncs a subtitle to the audio, subapi finds subtitles."
 >
-  <section class="hero wrap" aria-labelledby="hero-title">
-    <div class="hero-text">
-      <h1 id="hero-title" data-rise>Tools for video and subtitles</h1>
-      <p class="hero-line" data-rise style="--i:1">
-        I’m {owner.name}, and m314 is the software I make for streaming video: it downloads streams, decrypts them
-        and lines their subtitles up with speech. Most of it is open source; some of it will be for sale.
-      </p>
-      <p class="actions" data-rise style="--i:2">
-        <a class="btn" href="#tools">See the tools</a>
-        <a class="btn ghost" href="#check">Try m314ss live</a>
-      </p>
-    </div>
-    <div class="hero-art" aria-hidden="true">
-      <span class="spark s1"></span><span class="spark s2"></span><span class="spark s3"></span>
-      <Image class="bob" src={art.hero} widths={[480, 900]} sizes="(max-width: 860px) 80vw, 520px" alt="" loading="eager" />
+  <section class="hero on-field" aria-labelledby="hero-title">
+    <div class="wrap hero-in">
+      <div class="hero-text">
+        <h1 id="hero-title" data-rise>Tools for video and subtitles</h1>
+        <p class="hero-line" data-rise style="--i:1">
+          I’m {owner.name}. m314 is my software for streaming video: it downloads, decrypts and lines subtitles up with speech.
+        </p>
+        <p class="actions" data-rise style="--i:2">
+          <a class="btn" href="#tools">See the tools</a>
+          <a class="btn ghost" href="#check">Try m314ss live</a>
+        </p>
+      </div>
+      <Image class="cast" src={art.hero} widths={[480, 800, 1200, 1440]} sizes="(max-width: 860px) 92vw, 720px" alt="A big cream π with the three m314 characters around it: a film reel hugging a key, an owl in headphones and a puppy carrying cards" loading="eager" fetchpriority="high" data-rise style="--i:2" />
     </div>
   </section>
 
-  <section class="featured wrap" aria-label="Featured">
-    <article class="feat" data-reveal>
-      <div class="feat-media card">
-        <video src="/media/tos-scope.mp4" poster="/media/tos-scope-poster.jpg" width="1280" height="512" muted loop playsinline autoplay preload="metadata"
-          aria-label="Six seconds of Tears of Steel, from the file m314dl downloaded"></video>
-        <Image class="feat-char" src={art.dl} widths={[240, 480]} sizes="200px" alt="The m314dl character: a film reel hugging a big brass key" />
-        <p class="chip">Tears of Steel, downloaded with m314dl</p>
-      </div>
-      <div class="feat-text">
-        <h2 class="feat-title">Grab the stream</h2>
+  <section id="tools" class="tools section wrap" aria-labelledby="tools-title">
+    <div class="tools-head">
+      <h2 id="tools-title" class="sec-title" data-reveal>The tools</h2>
+      <p class="sec-line" data-reveal style="--i:1">Pull video off the web and get its subtitles right, from the command line or from Go. All of it is MIT licensed: read it, change it, ship it.</p>
+    </div>
+
+    <article class="tool dl card on-paper" data-reveal>
+      <div class="face">
+        <Image class="who" src={art.dl} widths={[220, 440]} sizes="210px" alt="" />
+        <h3 class="nameart"><a href="/m314dl/">{dl.slug}</a></h3>
         <Badges p={dl} />
-        <p>{dl.line}</p>
+        <p class="line">{dl.line}</p>
+        <ul>{dl.features.slice(1).map((f) => <li>{f}</li>)}</ul>
         <p class="actions"><a class="btn" href="/m314dl/">Get m314dl</a>{dlVersion && <span class="ver">{dlVersion}</span>}</p>
       </div>
+      <figure class="shot">
+        <Clip src="/media/tos-scope.mp4" poster="/media/tos-scope-poster.jpg" width={1280} height={512} label="Six seconds of Tears of Steel, from the file m314dl downloaded" />
+        <figcaption>Tears of Steel, downloaded with m314dl</figcaption>
+      </figure>
     </article>
 
-    <article class="feat flip" data-reveal>
-      <div class="feat-text">
-        <h2 class="feat-title">Listen first, then sync</h2>
+    <article class="tool ss card on-field" data-reveal>
+      <figure class="still">
+        <Image src={frames['ss-sintel-0211'].img} widths={[640, 960]} sizes="(max-width: 860px) 92vw, 720px" alt={frames['ss-sintel-0211'].alt} />
+      </figure>
+      <div class="face">
+        <Image class="who" src={art.ss} widths={[220, 440]} sizes="190px" alt="" />
+        <h3 class="nameart"><a href="/m314ss/">{ss.slug}</a></h3>
         <Badges p={ss} />
-        <p>{ss.line}</p>
-        <p class="actions"><a class="btn" href="#check">Try it live</a><a class="link" href="/m314ss/">Read the docs</a></p>
-      </div>
-      <div class="feat-media card" data-ui>
-        <Image class="feat-still" src={frames['ss-sintel-0211'].img} widths={[640, 1280]} sizes="(max-width: 860px) 90vw, 560px" alt={frames['ss-sintel-0211'].alt} />
-        <pre class="term feat-term"><span class="dim">$</span> m314ss -srt sintel_en.srt -video sintel.mp4
+        <p class="line">{ss.line}</p>
+        <pre class="term" data-ui><span class="dim">$</span> m314ss -srt sintel_en.srt <span class="nb">-video sintel.mp4</span>
 <span class="ok">sintel_en.synced.srt  (sigma 7.1, -0.10s)</span></pre>
-        <Image class="feat-char" src={art.ss} widths={[240, 480]} sizes="200px" alt="The m314ss character: an owl in headphones, listening" />
+        <p class="actions"><a class="btn" href="/m314ss/">Get m314ss</a><a class="link" href="#check">Try it live</a></p>
       </div>
     </article>
-  </section>
 
-  <section id="tools" class="tools wrap" aria-labelledby="tools-title">
-    <h2 id="tools-title" class="sec-title" data-reveal>The toolbox</h2>
-    <p class="sec-line" data-reveal style="--i:1">Everything you need to pull video off the web and get its subtitles right. All of it from the command line or Go.</p>
-    <div class="grid">
-      {projects.map((p, i) => (
-        <article class="tool card" style={`--span:${spans[i % spans.length]}`} data-reveal>
-          <div class="tool-in">
-          <div class="tool-face">
-            {p.art && art[p.art] && <Image class="tool-art" src={art[p.art]} widths={[200, 400]} sizes="160px" alt="" />}
-            <h3 class="nameart"><a href={p.kind === 'paid' && p.buy ? p.buy : `/${p.slug}/`}>{p.slug}</a></h3>
-            <Badges p={p} />
-            <p>{p.short}.</p>
-          </div>
-          <div class="tool-code" aria-hidden="true">
-            {p.slug === 'm314dl' && <pre class="term"><span class="dim">$</span> m314dl -o sintel.mp4 https://storage.googleapis.com/shaka-demo-assets/sintel-mp4-only/dash.mpd
-selected: 26.10.5 video 1280x546 2622kbps avc1.4d401f (26)
-selected: 12.11.0 audio 132kbps mp4a.40.2 [en] (12)
-100.0% | 456/456 segs | 291.7MiB | 1.0MiB/s
-<span class="ok">done: sintel.mp4 (291.7MiB, 2m17s at 2.1MiB/s)</span></pre>}
-            {p.slug === 'm314ss' && <pre class="term"><span class="dim">$</span> m314ss -srt sintel_ru.srt -video sintel.mp4
-<span class="ok">sintel_ru.synced.srt  (sigma 7.1, -0.10s)</span></pre>}
-            {p.slug === 'subapi' && <pre class="term">cands, err := src.Find(ctx, q)
-<span class="dim">// candidates only; nothing</span>
-<span class="dim">// downloaded yet</span>
-srt, err := cands[0].Fetch(ctx)</pre>}
-          </div>
-          </div>
-        </article>
-      ))}
-      <article class="tool card store-card" style={`--span:${spans[projects.length % spans.length]}`} data-reveal>
-        <div class="tool-face">
-          <Image class="tool-art" src={art.store} widths={[200, 400]} sizes="160px" alt="" />
-          <h3 class="nameart"><a href="#store">the store</a></h3>
-          <p class="badges"><span class="price">Free today</span><span class="pair"><span>Paid</span><span>Coming</span></span></p>
-          <p>The tools above are free. Products for sale will be listed here, beside them.</p>
+    <article class="tool api card on-paper" data-reveal style="--i:1">
+      <div class="face">
+        <Image class="who" src={art.api} widths={[220, 440]} sizes="190px" alt="" />
+        <h3 class="nameart"><a href="/subapi/">{api.slug}</a></h3>
+        <Badges p={api} />
+        <p class="line">{api.line}</p>
+        <ul>{api.features.slice(0, 2).map((f) => <li>{f}</li>)}</ul>
+        <pre class="term" data-ui>cands, err := src.Find(ctx, q)
+<span class="dim">// candidates only; nothing downloaded yet</span>
+srt, err := cands[0].Fetch(ctx)</pre>
+        <p class="actions"><a class="btn" href="/subapi/">Get subapi</a></p>
+      </div>
+    </article>
+
+    {more.map((p) => (
+      <article class="tool more card on-paper" data-reveal>
+        <div class="face">
+          {p.art && art[p.art] && <Image class="who" src={art[p.art]} widths={[220, 440]} sizes="190px" alt="" />}
+          <h3 class="nameart"><a href={`/${p.slug}/`}>{p.slug}</a></h3>
+          <Badges p={p} />
+          <p class="line">{p.line}</p>
+          <p class="actions"><a class="btn" href={`/${p.slug}/`}>Get {p.slug}</a></p>
         </div>
       </article>
-    </div>
+    ))}
   </section>
 
-  <section class="numbers wrap" aria-labelledby="numbers-title">
-    <h2 id="numbers-title" class="sec-title center" data-reveal>Measured, not promised.</h2>
-    <p class="sec-line center" data-reveal style="--i:1">m314dl against vsd 0.5.0 and N_m3u8DL-RE 0.6.0, best of three runs on one machine. The harness is in the repo.</p>
-    <ul class="stats" role="list">
-      <li data-reveal style="--i:1"><strong>0.98 s</strong><span>to download, decrypt and mux a five-minute DASH CENC stream</span></li>
-      <li data-reveal style="--i:2"><strong>1.7 GB/s</strong><span>of CENC decryption on one thread, before the network is involved</span></li>
-      <li data-reveal style="--i:3"><strong>5 of 5</strong><span>benchmark cases where m314dl finished first</span></li>
-    </ul>
-    <p class="center" data-reveal><a class="link" href="/m314dl/#benchmarks">See the benchmark table</a></p>
+  <section class="numbers section field on-accent" aria-labelledby="numbers-title">
+    <div class="wrap numbers-in">
+      <div>
+        <h2 id="numbers-title" class="sec-title" data-reveal>Measured, not promised</h2>
+        <p class="numbers-line" data-reveal style="--i:1">
+          Seconds to download, decrypt and mux a five-minute 1080p stream in DASH CENC. It is served from localhost with a
+          simulated 50 ms round trip, so the tools are timed and the connection is not. Best of 11 runs.
+        </p>
+        <p data-reveal style="--i:2"><a class="link" href="/m314dl/#benchmarks">Every case, and how to run it yourself</a></p>
+      </div>
+      <dl class="bars">
+        {tools.map((name, i) => (
+          <div class:list={['bar', { ours: i === 0 }]} data-reveal style={`--i:${i};--w:${dashCenc.times[i] / slowest}`}>
+            <dt>{name}</dt>
+            <dd><span class="fill"></span><b>{dashCenc.times[i].toFixed(2)} s</b></dd>
+          </div>
+        ))}
+      </dl>
+      <ul class="facts" role="list">
+        <li data-reveal><strong>{wins} of {cases.length}</strong><span>benchmark cases where m314dl finished first</span></li>
+        <li data-reveal style="--i:1"><strong>1.7 GB/s</strong><span>of CENC decryption on a single thread</span></li>
+        <li data-reveal style="--i:2"><strong>0 of 1,602</strong><span>subtitles from other titles that m314ss let through</span></li>
+      </ul>
+    </div>
   </section>
 
   <Check />
 
-  <section id="store" class="store wrap" aria-labelledby="store-title">
-    <div class="store-head">
-      <Image class="store-art bob" src={art.store} widths={[240, 480]} sizes="200px" alt="The store character: a lime shopping bag" />
-      <div>
-        <h2 id="store-title" class="sec-title" data-reveal>The store</h2>
-        <p class="sec-line" data-reveal style="--i:1">What it costs. The open-source tools are free for good; paid products and paid help sit beside them.</p>
-      </div>
-    </div>
-    <div class="menu card" data-reveal>
-      {paid.length > 0 && (
-        <div class="group">
-          <h3>For sale</h3>
-          {paid.map((p) => (
-            <div class="row"><div><a class="row-name" href={p.buy ?? `/${p.slug}/`}>{p.slug}</a><p>{p.short}. {p.terms}.</p></div><span class="price">{p.price}</span><a class="btn small" href={p.buy ?? `/${p.slug}/`}>Buy</a></div>
-          ))}
+  {paid.length > 0 && (
+    <section id="store" class="store section wrap" aria-labelledby="store-title">
+      <div class="store-head">
+        <Image class="store-art" src={art.store} widths={[240, 480]} sizes="180px" alt="" />
+        <div>
+          <h2 id="store-title" class="sec-title" data-reveal>The store</h2>
+          <p class="sec-line" data-reveal style="--i:1">The open-source tools stay free. These sit beside them.</p>
         </div>
-      )}
-      <div class="group">
-        <h3>Open source, MIT</h3>
-        {open.map((p) => (
-          <div class="row"><div><a class="row-name" href={`/${p.slug}/`}>{p.slug}</a><p>{p.short}.</p></div><span class="price">{p.price}</span><a class="btn small" href={`/${p.slug}/`}>Get it</a></div>
+      </div>
+      <div class="menu card on-paper" data-reveal>
+        {paid.map((p) => (
+          <div class="item"><div><h3 class="nameart">{p.slug}</h3><p>{p.short}. {p.terms}.</p></div><span class="price">{p.price}</span><a class="btn" href={p.buy ?? `/${p.slug}/`}>Buy {p.slug}</a></div>
         ))}
       </div>
-      <div class="group">
-        <h3>On request</h3>
-        {services.map((s) => (
-          <div class="row"><div><a class="row-name" href={s.href}>{s.name}</a><p>{s.note}</p></div><span class="price">{s.price}</span><a class="btn small" href={s.href}>{s.action}</a></div>
-        ))}
-      </div>
-    </div>
-  </section>
+    </section>
+  )}
 
-  <section class="love wrap" aria-labelledby="love-title">
-    <h2 id="love-title" class="sec-title center" data-reveal>Open source, first.</h2>
-    <p class="sec-line center" data-reveal style="--i:1">
-      m314dl, m314ss and subapi are MIT licensed: read the code, change it, ship it. The paid products will sit beside
-      them, not in place of them.
-    </p>
-  </section>
-
-  <section class="talk wrap" aria-label="Contact">
-    <form class="talk-form" data-mailto={owner.email} data-reveal>
-      <h2 class="sec-title">Work with me</h2>
-      <p>Contract work, support for your team, or a hire. This opens your email app with everything filled in.</p>
-      <label class="sr-only" for="t-name">Your name</label>
-      <input id="t-name" name="name" autocomplete="name" placeholder="Your name" required />
-      <label class="sr-only" for="t-email">Your email</label>
-      <input id="t-email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required />
-      <label class="sr-only" for="t-need">What do you need?</label>
-      <input id="t-need" name="need" placeholder="What do you need?" required />
-      <p><button class="btn" type="submit">Write the email</button></p>
-    </form>
-    <div class="talk-hello" data-reveal style="--i:1">
-      <Image class="plane" src={art.mail} widths={[280, 560]} sizes="260px" alt="A paper plane character in a blue scarf" />
-      <h2 class="sec-title">Say hello</h2>
-      <p>A question about a tool, a bug, an idea? Write to <a class="link" href={`mailto:${owner.email}`}>{owner.email}</a> or open an issue on <a class="link" href="https://github.com/m314dev">GitHub</a>. I answer every email.</p>
-    </div>
-  </section>
+  <Contact />
 </Base>
 
 <style>
-  /* hero: words left, the glossy π floating right among sparks */
-  .hero { display: grid; grid-template-columns: 1.1fr 1fr; align-items: center; gap: 24px; padding-block: 32px 40px; }
+  /* hero: words on the left, the whole cast on the right with its feet on the edge of the field */
+  .hero { overflow: clip; }
+  .hero-in { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: end; gap: clamp(16px, 3vw, 48px); padding-top: clamp(12px, 2vw, 28px); }
+  .hero-text { align-self: center; padding-bottom: clamp(48px, 6vw, 88px); }
   .hero h1 { font-size: var(--step-display); }
-  .hero-line { margin-top: 22px; max-width: 34em; font-size: var(--step-lead); line-height: 1.35; color: var(--soft); }
-  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 18px; margin-top: 28px; }
-  .hero-art { position: relative; }
-  .hero-art :global(img) { width: 100%; height: auto; filter: var(--glow); }
-  .spark { position: absolute; width: 34px; height: 34px; background: var(--white); clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%); }
-  .s1 { top: 2%; left: 8%; } .s2 { top: 18%; right: 0; width: 22px; height: 22px; } .s3 { bottom: 10%; left: 0; width: 18px; height: 18px; background: var(--lime); }
-  @media (prefers-reduced-motion: no-preference) {
-    .spark { animation: twinkle 3.2s ease-in-out infinite; }
-    .s2 { animation-delay: 1.1s; } .s3 { animation-delay: 2s; }
-  }
+  .hero-line { margin-top: 24px; max-width: 30em; font-size: var(--step-lead); line-height: 1.35; }
+  .hero .actions { margin-top: 32px; }
+  .cast { width: 100%; height: auto; }
   @media (max-width: 860px) {
-    .hero { grid-template-columns: 1fr; padding-top: 8px; }
-    .hero-art { order: -1; width: min(78%, 380px); margin-inline: auto; }
+    .hero-in { grid-template-columns: minmax(0, 1fr); gap: 36px; }
+    .hero-text { padding-bottom: 0; }
+    .cast { max-width: 520px; margin-inline: auto; }
   }
 
-  /* featured: two big rows, media and words, the second mirrored */
-  .featured { display: grid; gap: clamp(56px, 8vw, 96px); margin-top: 40px; }
-  .feat { display: grid; grid-template-columns: 1.15fr 1fr; align-items: center; gap: clamp(28px, 4vw, 56px); }
-  .feat.flip { grid-template-columns: 1fr 1.15fr; }
-  .feat-media { position: relative; aspect-ratio: 16 / 10; background: var(--coal); overflow: visible; }
-  .feat-media video { width: 100%; height: 100%; object-fit: cover; border-radius: var(--radius); }
-  .feat-still { width: 100%; height: 100%; object-fit: cover; border-radius: var(--radius); }
-  .feat-term { position: absolute; left: 16px; top: 16px; right: 16px; background: rgba(15, 15, 15, 0.82); }
-  .feat-char { position: absolute; right: -18px; bottom: -34px; width: clamp(130px, 16vw, 200px); height: auto; filter: drop-shadow(0 16px 18px rgba(0, 0, 0, 0.4)); transition: transform 400ms var(--ease-back); }
-  .flip .feat-char { right: auto; left: -56px; }
-  @media (hover: hover) and (pointer: fine) { .feat:hover .feat-char { transform: translateY(-10px) rotate(-4deg); } }
-  .chip { position: absolute; left: 16px; top: 16px; padding: 6px 12px; border-radius: 999px; background: rgba(15, 15, 15, 0.75); font-size: var(--step-small); font-weight: 600; }
-  .feat-title { font-family: var(--face); font-size: var(--step-head); margin-bottom: 16px; }
-  .feat-text > p:not(.badges):not(.actions) { margin-top: 16px; color: var(--soft); max-width: 32em; }
+  /* the tools: one wide card, then two side by side */
+  .tools { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 24px; }
+  .tools-head { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 16px clamp(28px, 5vw, 72px); align-items: end; margin-bottom: 20px; }
+  .tools-head .sec-line { margin: 0; }
+  .tool { position: relative; }
+  .face { padding: clamp(24px, 3vw, 44px); display: flex; flex-direction: column; align-items: flex-start; gap: 16px; }
+  .who { height: 170px; width: auto; transition: transform 400ms var(--ease-back); transform-origin: 50% 100%; }
+  @media (hover: hover) and (pointer: fine) { .tool:hover .who { transform: rotate(-4deg) scale(1.05); } }
+  .tool h3 { font-size: clamp(2.5rem, 1.8rem + 2.6vw, 4rem); }
+  .line { max-width: 34em; }
+  .face ul { margin: 0; padding-left: 1.1em; display: grid; gap: 6px; }
+  .face li::marker { color: var(--accent-edge); }
+  .face .actions { margin-top: auto; padding-top: 10px; }
+  .face .term { width: 100%; }
   .ver { font-size: var(--step-small); color: var(--soft); }
-  @media (max-width: 860px) {
-    .feat, .feat.flip { grid-template-columns: 1fr; }
-    .feat.flip .feat-media { order: -1; }
-    .feat-char { right: 8px; }
-    .feat-term { position: static; margin-top: 12px; }
-    .feat-media:has(.feat-term) { aspect-ratio: auto; background: transparent; }
-    .feat-media:has(.feat-term) .feat-char { display: none; }
+  .dl { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); }
+  .shot { position: relative; min-height: 340px; }
+  .shot :global(.clip) { position: absolute; inset: 0; }
+  .shot figcaption { position: absolute; left: 16px; bottom: 16px; padding: 7px 13px; border-radius: 999px; background: var(--black); color: var(--white); font-size: var(--step-small); font-weight: 600; }
+  .ss { grid-column: span 7; }
+  .still :global(img) { width: 100%; height: auto; aspect-ratio: 960 / 410; object-fit: cover; }
+  .ss .who { margin-top: clamp(-150px, -9vw, -96px); position: relative; }
+  .ss .term { background: var(--black); }
+  .api { grid-column: span 5; }
+  .ss, .api { display: flex; flex-direction: column; }
+  .ss .face, .api .face { flex: 1; }
+  .more { grid-column: span 6; }
+  @media (min-width: 961px) { /* alone in its row, a card takes the whole of it, with its character on the right */
+    .more:last-child:nth-child(odd) { grid-column: 1 / -1; }
+    .more:last-child:nth-child(odd) .face { display: grid; grid-template-columns: 1fr auto; column-gap: 48px; }
+    .more:last-child:nth-child(odd) .who { grid-column: 2; grid-row: 1 / span 4; height: 240px; align-self: center; }
+  }
+  @media (max-width: 960px) {
+    .tools-head { grid-template-columns: minmax(0, 1fr); }
+    .tool { grid-column: 1 / -1; }
+    .dl { grid-template-columns: minmax(0, 1fr); }
+    .shot { min-height: 0; aspect-ratio: 16 / 9; order: -1; }
+    .who { height: 140px; }
+    .ss .who { margin-top: 0; } /* on a phone the owl would stand on the subtitle */
   }
 
-  /* section headings */
-  .sec-title { font-size: var(--step-head); }
-  .sec-line { margin-top: 16px; max-width: 30em; color: var(--soft); font-size: var(--step-lead); line-height: 1.35; }
-  .center { text-align: center; margin-inline: auto; }
-
-  /* the toolbox: cards on a 12-column grid, cream face and coal code */
-  .tools { margin-top: var(--gap-section); }
-  .grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 22px; margin-top: 40px; }
-  .tool { grid-column: span var(--span); background: var(--cream); color: var(--ink); container-type: inline-size; }
-  .tool-in { display: grid; grid-template-columns: minmax(0, 1fr); height: 100%; }
-  .tool-face { padding: 24px 26px 28px; display: flex; flex-direction: column; gap: 12px; }
-  .tool-art { width: 132px; height: auto; margin: -6px 0 -4px -6px; transition: transform 400ms var(--ease-back); }
-  @media (hover: hover) and (pointer: fine) { .tool:hover .tool-art { transform: translateY(-8px) rotate(-5deg) scale(1.04); } }
-  .tool h3 { font-size: var(--step-name); }
-  .tool h3 { color: var(--blue); text-shadow: 0.05em 0.07em 0 var(--black); }
-  .tool h3 a { text-decoration: none; }
-  .tool-face p:last-child { color: var(--ink-soft); }
-  .tool-code { background: var(--coal); padding: 18px; display: flex; align-items: center; min-width: 0; }
-  .tool-code:empty { display: none; }
-  .tool-code .term { background: transparent; padding: 0; width: 100%; }
-  @container (min-width: 560px) {
-    .tool-in { grid-template-columns: 0.85fr 1.15fr; }
+  /* the numbers: one accent field, ink on it */
+  .numbers-in { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 56px clamp(32px, 6vw, 96px); align-items: center; }
+  .numbers-line { margin: 22px 0 18px; max-width: 34em; }
+  .bars { margin: 0; display: grid; gap: 22px; }
+  .bar dt { font-weight: 700; }
+  .bar dd { margin: 6px 0 0; display: flex; align-items: center; gap: 14px; }
+  .fill { height: 24px; width: calc(var(--w) * (100% - 6.5rem)); border-radius: 0 4px 4px 0; background: var(--accent-shade); transform-origin: 0 50%; }
+  .ours .fill { background: var(--field); }
+  .bar b { font-size: var(--step-lead); font-weight: 800; letter-spacing: -0.02em; line-height: 1; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.js) .fill { transform: scaleX(0); transition: transform 1100ms var(--ease-out) calc(var(--i) * 120ms + 150ms); }
+    :global(.js) .is-in .fill { transform: none; }
   }
-  .store-card { background: var(--lime); }
-  .store-card .tool-face p:last-child { color: var(--ink); }
-  @media (max-width: 860px) { .tool { grid-column: span 12; } }
+  .facts { grid-column: 1 / -1; list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; }
+  .facts strong { display: block; font-family: var(--names); font-weight: 400; font-size: clamp(2.25rem, 1.2rem + 3.4vw, 4rem); line-height: 1; white-space: nowrap; }
+  .facts span { display: block; margin-top: 12px; max-width: 18em; }
+  @media (max-width: 960px) { .numbers-in, .facts { grid-template-columns: minmax(0, 1fr); } }
 
-  /* numbers: three big figures, centred */
-  .numbers { margin-top: var(--gap-section); }
-  .stats { list-style: none; padding: 0; margin: 48px 0 32px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; }
-  .stats li { text-align: center; display: grid; gap: 10px; justify-items: center; }
-  .stats strong { font-family: var(--names); font-weight: 400; font-size: var(--step-head); line-height: 1; color: var(--lime); -webkit-text-stroke: 0.06em var(--black); paint-order: stroke fill; text-shadow: 0.04em 0.06em 0 var(--blue); }
-  .stats span { color: var(--soft); max-width: 18em; }
-  @media (max-width: 700px) { .stats { grid-template-columns: 1fr; gap: 36px; } }
-
-  /* the store: a cream menu card */
-  .store { margin-top: var(--gap-section); }
+  /* the store, once there is something in it */
   .store-head { display: flex; align-items: center; gap: clamp(16px, 3vw, 40px); }
-  .store-art { width: clamp(110px, 14vw, 180px); height: auto; flex: none; }
-  .menu { margin-top: 36px; background: var(--cream); color: var(--ink); padding: clamp(20px, 3vw, 40px); display: grid; gap: 36px; }
-  .group h3 { font-size: var(--step-lead); letter-spacing: -0.02em; margin-bottom: 8px; }
-  .row { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 12px 18px; padding: 16px 0; }
-  .row-name { font-family: var(--names); font-size: var(--step-lead); color: var(--blue); text-decoration: none; }
-  @media (hover: hover) and (pointer: fine) { .row-name:hover { color: var(--black); } }
-  .row p { color: var(--ink-soft); margin-top: 2px; }
-  .menu .price { background: var(--black); color: var(--lime); }
-  .btn.small { min-height: 38px; padding: 0 16px; font-size: var(--step-small); }
-  @media (max-width: 600px) { .row { grid-template-columns: auto auto; justify-content: start; } .row > div { grid-column: 1 / -1; } .row > :not(div) { justify-self: start; } }
-
-  /* love, then talk */
-  .love { margin-top: var(--gap-section); }
-  .talk { margin-top: var(--gap-section); display: grid; grid-template-columns: 1fr 1fr; gap: clamp(32px, 6vw, 80px); align-items: start; }
-  .talk-form { display: grid; gap: 14px; }
-  .talk-form > p:first-of-type { color: var(--soft); margin-bottom: 8px; }
-  .talk input { height: 52px; border: 0; border-radius: 12px; padding: 0 16px; background: rgba(255, 255, 255, 0.14); color: var(--white); font-size: var(--step-body); }
-  .talk input::placeholder { color: var(--soft); }
-  .talk input:focus-visible { outline: 3px solid var(--lime); outline-offset: 0; background: rgba(255, 255, 255, 0.2); }
-  .talk-hello { display: grid; gap: 16px; }
-  .talk-hello p { color: var(--soft); }
-  .talk-hello .link { color: var(--white); }
-  .plane { width: clamp(180px, 22vw, 260px); height: auto; margin-bottom: 8px; }
-  @media (prefers-reduced-motion: no-preference) { .plane { animation: bob 5s ease-in-out infinite; } }
-  @media (max-width: 760px) { .talk { grid-template-columns: 1fr; } }
+  .store-art { width: clamp(100px, 14vw, 180px); height: auto; flex: none; }
+  .menu { margin-top: 36px; padding: clamp(20px, 3vw, 44px); display: grid; gap: 28px; }
+  .item { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 12px 20px; }
+  .item h3 { font-size: var(--step-name); }
+  .item p { margin-top: 8px; }
+  @media (max-width: 640px) { .item { grid-template-columns: auto 1fr; } .item > div { grid-column: 1 / -1; } .item .price, .item .btn { justify-self: start; } }
 </style>
-
-<script>
-  // the form writes an email instead of posting anywhere
-  const form = document.querySelector<HTMLFormElement>('.talk-form');
-  form?.addEventListener('submit', (e) => {
-    e.preventDefault();
-    const f = new FormData(form);
-    const subject = `Work with m314: ${f.get('name')}`;
-    const body = `${f.get('need')}\n\n${f.get('name')}\n${f.get('email')}`;
-    location.href = `mailto:${form.dataset.mailto}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-  });
-</script>

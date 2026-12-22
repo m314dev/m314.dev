@@ -78,16 +78,21 @@ export function slide(cues: number[], on: number[], dur: number): Result {
   return { rates, judged, offset, hit: best, base, sd, sigma: sd > 0 ? (best - base) / sd : 0, lift: best - base };
 }
 
-// what the command line prints, from cmd/m314ss/main.go
+// what the command line prints, from cmd/m314ss/main.go. One difference: the command line names sigma
+// for every rejection, and here the lift gate moves too, so a rejection names the gate that failed.
 export function verdict(r: Result, file: string, minSigma: number, minLift: number) {
-  const ok = r.sigma >= minSigma && r.lift >= minLift;
+  const clears = r.sigma >= minSigma;
+  const ok = clears && r.lift >= minLift;
+  const why = clears
+    ? `lift ${Math.floor(r.lift * 100)} pts, need ${Math.round(minLift * 100)}`
+    : `sigma ${r.sigma.toFixed(1)}, need ${minSigma.toFixed(1)}`;
   const fix = `${r.offset < 0 ? '-' : '+'}${Math.abs(r.offset).toFixed(2)}s`;
   return {
     ok,
     fix,
     line: ok
       ? `${file.replace(/\.srt$/, '.synced.srt')}  (sigma ${r.sigma.toFixed(1)}, ${fix})`
-      : `subtitle does not fit this video (sigma ${r.sigma.toFixed(1)}, need ${minSigma.toFixed(1)})`,
+      : `subtitle does not fit this video (${why})`,
   };
 }
 

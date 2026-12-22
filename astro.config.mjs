@@ -9,5 +9,5 @@ export default defineConfig({
   site: 'https://m314.dev',
   trailingSlash: 'always',
   integrations: [sitemap({ filter: (page) => hasPosts || !page.endsWith('/blog/') })],
-  markdown: { shikiConfig: { theme: 'github-dark-default' } },
+  markdown: { shikiConfig: { theme: 'css-variables' } /* colours in global.css */ },
 });

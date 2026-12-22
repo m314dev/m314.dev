@@ -1,0 +1,91 @@
+---
+// "Work with me", on the home page and on About. There is no server: the form writes an email, and
+// shows the same message to copy for anyone whose browser has no mail app to open.
+import { Image } from 'astro:assets';
+import { owner } from '../site';
+import { art } from '../art';
+---
+<section id="work" class="work field on-paper" aria-labelledby="work-title">
+  <div class="wrap work-in">
+    <div class="work-side">
+      <Image class="plane" src={art.mail} widths={[320, 640]} sizes="300px" alt="" />
+      <h2 id="work-title" class="sec-title" data-reveal>Work with me</h2>
+      <dl data-reveal style="--i:1">
+        <div><dt>Contract work</dt><dd>Streaming, packaging and subtitle work, to your brief.</dd></div>
+        <div><dt>Support</dt><dd>For a team running m314dl or m314ss in production.</dd></div>
+        <div><dt>A hire</dt><dd>Multimedia systems or video streaming engineer, remote.</dd></div>
+      </dl>
+      <p class="hello" data-reveal style="--i:2">
+        Just a question, a bug or an idea? Write to <a class="link" href={`mailto:${owner.email}`}>{owner.email}</a> or open an
+        issue on the tool’s GitHub page. I answer every email.
+        {owner.sponsor && <> If the tools save you time, you can also <a class="link" href={owner.sponsor}>sponsor them</a>.</>}
+      </p>
+    </div>
+    <form class="fields" data-mailto={owner.email} data-reveal style="--i:1">
+      <label for="w-name">Your name</label>
+      <input id="w-name" name="name" autocomplete="name" required />
+      <label for="w-email">Your email</label>
+      <input id="w-email" name="email" type="email" autocomplete="email" required />
+      <label for="w-company">Company, if any</label>
+      <input id="w-company" name="company" autocomplete="organization" />
+      <label for="w-need">What do you need?</label>
+      <textarea id="w-need" name="need" rows="4" required></textarea>
+      <p class="send"><button class="btn" type="submit">Write the email</button><span>Opens your email app with this filled in.</span></p>
+      <div class="sent" role="status" hidden>
+        <p>No email app opened? Send this to <strong>{owner.email}</strong> from wherever you read mail.</p>
+        <pre class="term"></pre>
+        <button class="btn" type="button">Copy the message</button>
+      </div>
+    </form>
+  </div>
+</section>
+
+<style>
+  .work { margin-top: var(--gap-section); }
+  .work-in { display: grid; grid-template-columns: 1fr 1.05fr; gap: clamp(36px, 7vw, 112px); align-items: start; }
+  .plane { width: clamp(200px, 24vw, 300px); height: auto; margin-bottom: 20px; }
+  @media (prefers-reduced-motion: no-preference) { .plane { animation: bob 5s ease-in-out infinite; } }
+  dl { margin: 28px 0 0; display: grid; gap: 18px; }
+  dt { font-weight: 800; font-size: var(--step-lead); letter-spacing: -0.02em; line-height: 1.2; }
+  dd { margin: 4px 0 0; }
+  .hello { margin-top: 32px; color: var(--soft); max-width: 34em; }
+  .hello .link { color: var(--accent-shade); }
+  .fields { display: grid; gap: 8px; }
+  label { font-size: var(--step-small); font-weight: 700; margin-top: 10px; }
+  label:first-child { margin-top: 0; }
+  input, textarea { width: 100%; border: 0; border-radius: 14px; background: var(--paper-down); color: var(--ink); padding: 13px 16px; font-size: var(--step-body); }
+  input { height: 54px; }
+  textarea { resize: vertical; }
+  input:focus-visible, textarea:focus-visible { outline-offset: 0; border-radius: 14px; background: var(--white); }
+  .send { margin-top: 18px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; }
+  .send span { font-size: var(--step-small); color: var(--soft); }
+  .sent { margin-top: 20px; display: grid; gap: 14px; justify-items: start; }
+  .sent[hidden] { display: none; }
+  .sent .term { width: 100%; }
+  @media (max-width: 860px) { .work-in { grid-template-columns: minmax(0, 1fr); } }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLFormElement>('form[data-mailto]').forEach((form) => {
+    const sent = form.querySelector<HTMLElement>('.sent')!;
+    const copy = sent.querySelector('button')!;
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const f = new FormData(form);
+      const subject = `Work with m314: ${f.get('company') || f.get('name')}`;
+      const body = [f.get('need'), '', f.get('name'), f.get('email'), f.get('company')].filter((l, i) => l || i === 1).join('\n');
+      sent.querySelector('pre')!.textContent = `${subject}\n\n${body}`;
+      sent.hidden = false;
+      location.href = `mailto:${form.dataset.mailto}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    });
+    copy.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(sent.querySelector('pre')!.textContent!);
+        copy.textContent = 'Copied';
+      } catch {
+        copy.textContent = 'Select it above';
+      }
+      setTimeout(() => (copy.textContent = 'Copy the message'), 1800);
+    });
+  });
+</script>
