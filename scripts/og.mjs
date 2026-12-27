@@ -10,6 +10,7 @@ const cards = [
   { file: 'm314dl', name: 'm314dl', line: 'HLS and DASH downloader with CENC and cbcs decryption', art: 'dl' },
   { file: 'm314ss', name: 'm314ss', line: 'Checks a subtitle against the audio, then syncs it', art: 'ss' },
   { file: 'subapi', name: 'subapi', line: 'SubDL, Wyzie and OpenSubtitles from Go', art: 'api' },
+  { file: 'pivana', name: 'pivana', line: 'The panel for a streaming service you run yourself', art: 'pivana' },
 ];
 const logo = `<svg viewBox="-40 -50 200 200" width="56" height="56"><rect x="-40" y="-50" width="200" height="200" rx="46" fill="#100f11"/><path fill="#ec92e5" d="M0 0H120V22H0Z M24 22H46V100H24Z M74 22H96V70A8 8 0 0 0 104 78H120V100H104A30 30 0 0 1 74 70Z"/></svg>`;
 const page = (c) => `<!doctype html><html><head>

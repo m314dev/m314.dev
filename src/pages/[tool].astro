@@ -6,7 +6,8 @@ import Install from '../components/Install.astro';
 import Check from '../components/Check.astro';
 import Run from '../components/Run.astro';
 import Badges from '../components/Badges.astro';
-import { projects, stats } from '../site';
+import Panel from '../components/Panel.astro';
+import { projects, stats, offerOn } from '../site';
 import { art } from '../art';
 
 export async function getStaticPaths() {
@@ -21,15 +22,21 @@ const { version } = (await stats)[tool.slug] ?? {};
 const url = new URL(`/${tool.slug}/`, Astro.site).href;
 const home = new URL('/', Astro.site).href;
 const contents = headings.filter((h) => h.depth === 2);
-const isLibrary = !tool.tag.includes('CLI');
+const paid = tool.kind === 'paid';
+const isLibrary = !paid && !tool.tag.includes('CLI');
+const offer = offerOn(tool);
+const usd = paid ? (offer ?? tool).price.replace(/[^0-9.]/g, '') : '0';
 const schema = [
   {
     '@type': 'SoftwareApplication', '@id': `${url}#app`, name: tool.slug, url, description: doc.data.description,
-    applicationCategory: isLibrary ? 'DeveloperApplication' : 'MultimediaApplication',
-    operatingSystem: 'Linux, macOS, Windows',
+    applicationCategory: paid ? 'BusinessApplication' : isLibrary ? 'DeveloperApplication' : 'MultimediaApplication',
+    operatingSystem: tool.os ?? 'Linux, macOS, Windows',
     ...(version && { softwareVersion: version.replace(/^v/, '') }),
     ...(tool.kind === 'open' && { license: 'https://opensource.org/licenses/MIT' }),
-    offers: { '@type': 'Offer', price: tool.kind === 'open' ? '0' : tool.price.replace(/[^0-9.]/g, ''), priceCurrency: 'USD' },
+    offers: {
+      '@type': 'Offer', price: usd, priceCurrency: 'USD', ...(offer && { priceValidUntil: offer.until }),
+      ...(tool.price.endsWith('/month') && { priceSpecification: { '@type': 'UnitPriceSpecification', price: usd, priceCurrency: 'USD', unitCode: 'MON' } }),
+    },
     image: new URL(`/og/${tool.slug}.png`, Astro.site).href,
     publisher: { '@id': `${home}#org` }, author: { '@id': `${home}#owner` },
     ...(tool.repo && { sameAs: [tool.repo] }),
@@ -56,10 +63,12 @@ const schema = [
         <h1 id="tool-title" class="nameart" data-rise>{doc.data.title}</h1>
         <div data-rise style="--i:1"><Badges p={tool} /></div>
         <p class="top-line" data-rise style="--i:2">{tool.line}</p>
-        <p class="top-facts" data-rise style="--i:2">{tool.tag} · {tool.facts}{version && ` · ${version}`}</p>
-        <div class="top-install" data-rise style="--i:3"><Install tool={tool} /></div>
+        <p class="top-facts" data-rise style="--i:2">{tool.tag} · {tool.facts}{version && ` · ${version}`}{offer && ` · offer until ${offer.day}`}</p>
+        {!paid && <div class="top-install" data-rise style="--i:3"><Install tool={tool} /></div>}
         <p class="actions" data-rise style="--i:4">
-          <a class="btn" href={doc.data.repo}>Source on GitHub</a>
+          {paid
+            ? <><a class="btn" href={tool.buy}>Ask for {tool.slug}</a><a class="btn ghost" href="#panel">See the panel</a></>
+            : <a class="btn" href={doc.data.repo}>Source on GitHub</a>}
           {version && <a class="btn ghost" href={`${doc.data.repo}/releases`}>Releases</a>}
         </p>
       </div>
@@ -69,14 +78,17 @@ const schema = [
     </div>
   </section>
 
-  <div class:list={['run wrap', { grid: tool.slug === 'subapi' }]} role="group" aria-label={`What ${tool.slug} printed and produced`}>
-    <Run slug={tool.slug} sizes="(max-width: 860px) 90vw, 630px" reveal />
-    {tool.slug === 'm314dl' && <p class="run-note">A run over the public internet, where the connection sets the pace. The <a class="link" href="#benchmarks">benchmark</a> takes the connection out and times the tools.</p>}
-  </div>
+  {!paid && (
+    <div class:list={['run wrap', { grid: tool.slug === 'subapi' }]} role="group" aria-label={`What ${tool.slug} printed and produced`}>
+      <Run slug={tool.slug} sizes="(max-width: 860px) 90vw, 630px" reveal />
+      {tool.slug === 'm314dl' && <p class="run-note">A run over the public internet, where the connection sets the pace. The <a class="link" href="#benchmarks">benchmark</a> takes the connection out and times the tools.</p>}
+    </div>
+  )}
 
   {tool.slug === 'm314ss' && <Check />}
+  {tool.slug === 'pivana' && <Panel />}
 
-  <div class="doc section field on-paper">
+  <div class:list={['doc field on-paper', { section: !paid }]}>
     <div class="wrap doc-in">
       <details class="toc-small">
         <summary>On this page</summary>

@@ -11,12 +11,13 @@ export const owner = {
 
 export const org = 'https://github.com/m314dev';
 
-// Every project on the site, open source or for sale. A project with a README in
-// src/content/docs gets its own page at /<slug>; a paid one needs `buy`.
+// Every project on the site, open source or for sale. Each has its text in
+// src/content/docs and its page at /<slug>; a paid one needs `buy`.
 export type Project = {
   slug: string;
   kind: 'open' | 'paid';
   price: string; // 'Free', or the price as it should read: '$49'
+  offer?: { price: string; until: string }; // a lower price up to and including a day, '2027-01-27'
   terms: string; // what the price buys: 'MIT licence', 'one-time, one server'
   what: string; // a few words beside its name in the list
   tags: [string, string]; // the two-part label on its card, said with a little fun
@@ -27,7 +28,8 @@ export type Project = {
   line: string;
   facts: string;
   repo?: string;
-  buy?: string; // checkout link for a paid project
+  buy?: string; // where a paid project's main button goes: a checkout link, or an email
+  os?: string; // what it runs on, when that is not Linux, macOS and Windows
   install: { label: string; cmd: string }[];
   features: string[];
 };
@@ -110,14 +112,37 @@ export const projects: Project[] = [
       'Your own *http.Client for timeouts and proxies',
     ],
   },
-  // A paid project looks like this; it shows in the list and under "For sale" in the store.
-  // {
-  //   slug: 'name', kind: 'paid', price: '$49', terms: 'one-time, one server', what: 'three word descriptor',
-  //   tags: ['Runs', 'All night'], art: 'name', // a character png in src/assets/art, drawn with scripts/character.txt
-  //   year: 2027, tag: 'Server', short: '…', line: '…', facts: '…', buy: 'https://checkout-link',
-  //   install: [], features: ['…'],
-  // },
+  {
+    slug: 'pivana',
+    kind: 'paid',
+    price: '$200/month',
+    offer: { price: '$150/month', until: '2027-01-27' },
+    terms: 'One installation, one brand',
+    what: 'Streaming panel',
+    tags: ['Runs', 'The show'],
+    art: 'pivana',
+    year: 2026,
+    buy: `mailto:${owner.email}?subject=pivana&body=${encodeURIComponent('What I want to run on it:\n\nHow many servers:\n\nMy name:\n')}`,
+    os: 'Linux',
+    tag: 'Self-hosted',
+    short: 'The panel for a streaming service you run yourself',
+    line: 'Subscribers, resellers, live channels, films and the servers that deliver them, managed in one panel under your own brand.',
+    facts: 'Linux x86-64 with Docker · commercial licence · comes without content',
+    install: [],
+    features: [
+      'Panels for admins, resellers and customers',
+      'Live channels, 24/7 channels from your own library, films and series',
+      'Load balancing, and updates one server at a time with a way back',
+      'Your name, colours and logo',
+    ],
+  },
 ];
+
+// The offer on a project while it lasts. The site is static, so the price goes back at the first build after that day.
+export const offerOn = (p: Project) => {
+  if (!p.offer || new Date() > new Date(`${p.offer.until}T23:59:59Z`)) return;
+  return { ...p.offer, day: new Date(p.offer.until).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }) };
+};
 
 // Stars and the latest release per repo, fetched once per build. Set
 // GITHUB_TOKEN on the build to lift the 60-requests-an-hour limit. A failed

@@ -22,8 +22,8 @@ Owner details and links (name, CV, LinkedIn, sponsor) live in `src/site.ts`; an 
 appears once one is published.
 
 Projects, free and paid, are listed in `src/site.ts`. A free one also needs its line in `scripts/sync-docs.mjs` (that is
-where its page gets its text) and one in `scripts/og.mjs`. A paid one needs `kind: 'paid'`, a `price` and a `buy`
-link, and adds a Store section to the home page (with a link in the header) as soon as one exists. The benchmark
+where its page gets its text) and one in `scripts/og.mjs`. A paid one needs `kind: 'paid'`, a `price`, a `buy`
+link (a checkout or an email) and its text in `src/content/docs/<slug>.md`, and is listed in the Store on the home page. The benchmark
 figures on the home page are read from the table in m314dl's docs (`src/bench.ts`), so `npm run sync-docs` updates them.
 
 A new project gets its own character but never its own colour: the whole cast is orchid pink, milk white and charcoal, and the

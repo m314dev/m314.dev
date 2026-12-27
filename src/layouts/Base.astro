@@ -104,7 +104,7 @@ const here = (p: string) => (path === p ? 'page' : undefined);
   <footer class="foot on-field">
     <div class="wrap foot-top">
       <nav aria-label="Footer">
-        {projects.filter((p) => p.repo).map((p) => <a href={`/${p.slug}/`}>{p.slug}</a>)}
+        {projects.map((p) => <a href={`/${p.slug}/`}>{p.slug}</a>)}
         {forSale && <a href="/#store">Store</a>}
         <a href="/about/">About</a>
         <a href={org}>GitHub</a>

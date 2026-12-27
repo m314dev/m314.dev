@@ -2,10 +2,11 @@
 import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import Badges from '../components/Badges.astro';
+import Price from '../components/Price.astro';
 import Check from '../components/Check.astro';
 import Clip from '../components/Clip.astro';
 import Contact from '../components/Contact.astro';
-import { projects, owner, stats } from '../site';
+import { projects, owner, stats, offerOn } from '../site';
 import { dashCenc, tools, cases, wins } from '../bench';
 import { art } from '../art';
 import { frames } from '../frames';
@@ -134,12 +135,16 @@ srt, err := cands[0].Fetch(ctx)</pre>
         <Image class="store-art" src={art.store} widths={[240, 480]} sizes="180px" alt="" />
         <div>
           <h2 id="store-title" class="sec-title" data-reveal>The store</h2>
-          <p class="sec-line" data-reveal style="--i:1">The open-source tools stay free. These sit beside them.</p>
+          <p class="sec-line" data-reveal style="--i:1">The open-source tools stay free. What I sell sits beside them.</p>
         </div>
       </div>
       <div class="menu card on-paper" data-reveal>
         {paid.map((p) => (
-          <div class="item"><div><h3 class="nameart">{p.slug}</h3><p>{p.short}. {p.terms}.</p></div><span class="price">{p.price}</span><a class="btn" href={p.buy ?? `/${p.slug}/`}>Buy {p.slug}</a></div>
+          <div class="item">
+            {p.art && art[p.art] && <Image class="who" src={art[p.art]} widths={[220, 440]} sizes="190px" alt="" />}
+            <div><h3 class="nameart"><a href={`/${p.slug}/`}>{p.slug}</a></h3><p>{p.line}</p><p class="terms">{offerOn(p) && `Offer until ${offerOn(p)!.day}. `}{p.terms}. {p.facts}.</p></div>
+            <Price {p} /><a class="btn" href={`/${p.slug}/`}>See {p.slug}</a>
+          </div>
         ))}
       </div>
     </section>
@@ -226,8 +231,11 @@ srt, err := cands[0].Fetch(ctx)</pre>
   .store-head { display: flex; align-items: center; gap: clamp(16px, 3vw, 40px); }
   .store-art { width: clamp(100px, 14vw, 180px); height: auto; flex: none; }
   .menu { margin-top: 36px; padding: clamp(20px, 3vw, 44px); display: grid; gap: 28px; }
-  .item { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 12px 20px; }
+  .item { display: grid; grid-template-columns: auto 1fr auto auto; align-items: center; gap: 12px clamp(20px, 3vw, 40px); }
   .item h3 { font-size: var(--step-name); }
-  .item p { margin-top: 8px; }
-  @media (max-width: 640px) { .item { grid-template-columns: auto 1fr; } .item > div { grid-column: 1 / -1; } .item .price, .item .btn { justify-self: start; } }
+  .item p { margin-top: 12px; max-width: 34em; }
+  .item .terms { font-size: var(--step-small); color: var(--soft); }
+  .item :global(.price) { padding: 10px 16px; font-size: var(--step-body); white-space: nowrap; }
+  .item .btn { white-space: nowrap; }
+  @media (max-width: 960px) { .item { display: flex; flex-wrap: wrap; } .item > div { flex-basis: 100%; } }
 </style>

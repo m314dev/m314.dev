@@ -1,0 +1,14 @@
+---
+// What a paid project costs. During an offer the regular price stands beside it, struck through.
+import type { Project } from '../site';
+import { offerOn } from '../site';
+
+interface Props { p: Project }
+const { p } = Astro.props;
+const offer = offerOn(p);
+---
+<span class="price">{offer ? <><span class="sr-only">Offer, regular price </span><s>{p.price.split('/')[0]}</s><span class="sr-only">, now </span>{offer.price}</> : p.price}</span>
+
+<style>
+  s { margin-right: 0.5em; color: var(--code-dim); font-weight: 600; }
+</style>
