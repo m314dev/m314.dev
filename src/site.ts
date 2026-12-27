@@ -1,10 +1,10 @@
 // Everything about the owner and the links lives here. A link left empty is
 // hidden on the site until it is filled in.
 export const owner = {
-  name: 'Mohamed', // TODO: full name as it should appear to employers
+  name: 'Mohamed Hany',
   email: 'hello@m314.dev',
   cv: '', // TODO: put the CV at public/cv.pdf and set '/cv.pdf'
-  linkedin: '', // TODO: https://www.linkedin.com/in/<you>
+  linkedin: 'https://www.linkedin.com/in/mohaanymo/',
   github: 'https://github.com/mohaanymo',
   sponsor: '', // TODO: enable GitHub Sponsors, then https://github.com/sponsors/mohaanymo
 };
@@ -102,8 +102,7 @@ export const projects: Project[] = [
     short: 'SubDL, Wyzie and OpenSubtitles from Go',
     line: 'One Source interface for SubDL, Wyzie and OpenSubtitles. Find returns candidates, and nothing downloads until you call Fetch.',
     facts: 'MIT · one dependency, for .rar packs',
-    // @main until subapi is tagged again: v0.1.0 still declares its old module path, so a plain `go get` fails
-    install: [{ label: 'Go', cmd: 'go get github.com/m314dev/subapi@main' }],
+    install: [{ label: 'Go', cmd: 'go get github.com/m314dev/subapi' }],
     features: [
       'Search by TMDB id, IMDb id, or title and year',
       'Season packs opened to the episode you asked for, never a neighbour',

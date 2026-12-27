@@ -7,7 +7,7 @@ repo: https://github.com/m314dev/subapi
 Go client for the [SubDL](https://subdl.com), [Wyzie](https://wyzie.io) and [OpenSubtitles](https://www.opensubtitles.com) subtitle APIs.
 
 ```bash
-go get github.com/m314dev/subapi@main
+go get github.com/m314dev/subapi
 ```
 
 One dependency beyond the standard library: [rardecode](https://github.com/nwaples/rardecode), for `.rar` packs.

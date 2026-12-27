@@ -18,8 +18,8 @@ const { version: dlVersion } = (await stats)['m314dl'] ?? {};
 const slowest = Math.max(...dashCenc.times);
 ---
 <Base
-  title="m314: video and subtitle software by Mohamed"
-  description="m314 is Mohamed's software for video and subtitles: m314dl downloads and decrypts HLS and DASH, m314ss syncs a subtitle to the audio, subapi finds subtitles."
+  title={`m314: video and subtitle software by ${owner.name}`}
+  description={`Video and subtitle software by ${owner.name}: m314dl downloads and decrypts HLS and DASH, m314ss syncs a subtitle to the audio, subapi finds subtitles.`}
 >
   <section class="hero on-field" aria-labelledby="hero-title">
     <div class="wrap hero-in">

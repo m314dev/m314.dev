@@ -29,8 +29,6 @@ async function page(tool, path) {
     .replace(/(\]\()(?!https?:|#|mailto:)([^)]+)\)/g, (_, pre, to) =>
       to.startsWith('docs/index.md#') ? `${pre}${to.slice('docs/index.md'.length)})` : `${pre}${new URL(to, base).href})`)
     .replace(/^# .*\n+/m, '')
-    // until subapi is tagged again: v0.1.0 declares its old module path, so a plain `go get` fails
-    .replace(/go get github\.com\/m314dev\/subapi(?!@)/g, '$&@main')
     .replace(/\n{3,}/g, '\n\n')
     .trimStart();
 }

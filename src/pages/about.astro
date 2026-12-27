@@ -14,7 +14,7 @@ import { art } from '../art';
         <p class="actions" data-rise style="--i:2">
           {owner.cv ? <a class="btn" href={owner.cv}>Read my CV</a> : <a class="btn" href="#work">Work with me</a>}
           <a class="btn ghost" href={owner.github}>My GitHub</a>
-          {owner.linkedin && <a class="link" href={owner.linkedin}>LinkedIn</a>}
+          {owner.linkedin && <a class="btn ghost" href={owner.linkedin}>LinkedIn</a>}
         </p>
       </div>
       <Image class="scene" src={art.workshop} widths={[480, 800, 1200]} sizes="(max-width: 860px) 92vw, 620px" alt="The m314 characters building a film projector together" loading="eager" data-rise style="--i:2" />
