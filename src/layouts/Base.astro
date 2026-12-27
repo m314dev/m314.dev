@@ -61,7 +61,7 @@ const here = (p: string) => (path === p ? 'page' : undefined);
   <meta property="og:image:height" content="630" />
   <meta property="og:image:alt" content={imageAlt} />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="theme-color" content="#171514" />
+  <meta name="theme-color" content="#161517" />
   <link rel="icon" href="/favicon.ico" sizes="32x32" />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -79,7 +79,7 @@ const here = (p: string) => (path === p ? 'page' : undefined);
     </div>
     <header class="site-head wrap">
       <a class="brand" href="/" aria-label="m314, home">
-        <svg viewBox="-40 -50 200 200" aria-hidden="true"><rect x="-40" y="-50" width="200" height="200" rx="46" fill="#100f0e" /><path fill="#ffc53d" d="M0 0H120V22H0Z M24 22H46V100H24Z M74 22H96V70A8 8 0 0 0 104 78H120V100H104A30 30 0 0 1 74 70Z" /></svg>
+        <svg viewBox="-40 -50 200 200" aria-hidden="true"><rect x="-40" y="-50" width="200" height="200" rx="46" fill="#100f11" /><path fill="#ec92e5" d="M0 0H120V22H0Z M24 22H46V100H24Z M74 22H96V70A8 8 0 0 0 104 78H120V100H104A30 30 0 0 1 74 70Z" /></svg>
         <span><strong class="nameart">m314</strong><small>Software for video and subtitles</small></span>
       </a>
       <nav class="site-nav" aria-label="Main">
@@ -122,12 +122,12 @@ const here = (p: string) => (path === p ? 'page' : undefined);
   </footer>
 
   <script>
-    // Reveal once on entry; never replays, never leaves content hidden.
-    const targets = document.querySelectorAll('[data-reveal]');
+    // Reveal once on entry, together with everything before it, so a jump down the page leaves nothing hidden behind.
+    const targets = [...document.querySelectorAll('[data-reveal]')];
     if (!('IntersectionObserver' in window)) targets.forEach((el) => el.classList.add('is-in'));
     else {
       const io = new IntersectionObserver((entries) => {
-        for (const e of entries) if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); }
+        for (const e of entries) if (e.isIntersecting) targets.slice(0, targets.indexOf(e.target) + 1).forEach((el) => { el.classList.add('is-in'); io.unobserve(el); });
       }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
       targets.forEach((el) => io.observe(el));
       addEventListener('load', () => setTimeout(() => targets.forEach((el) => {

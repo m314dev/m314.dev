@@ -26,7 +26,7 @@ where its page gets its text) and one in `scripts/og.mjs`. A paid one needs `kin
 link, and adds a Store section to the home page (with a link in the header) as soon as one exists. The benchmark
 figures on the home page are read from the table in m314dl's docs (`src/bench.ts`), so `npm run sync-docs` updates them.
 
-A new project gets its own character but never its own colour: the whole cast is marigold, cream and charcoal, and the
+A new project gets its own character but never its own colour: the whole cast is orchid pink, milk white and charcoal, and the
 shape and the prop tell them apart. Fill in the subject in `scripts/character.txt`, then draw it with the Codex CLI,
 passing an existing character so the family resemblance holds:
 

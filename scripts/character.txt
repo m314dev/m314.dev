@@ -9,9 +9,9 @@ STYLE: a new member of the same toy family as the attached character. Same polis
 same proportions, same simple friendly face, soft studio light from the upper left.
 
 THE COLOUR KIT, shared by the whole cast, three materials and nothing else:
-- marigold yellow #FFC53D: the body. Its shadows go to warm amber #D9921A.
-- cream #F7EFE0: the second material.
-- charcoal #33302D: small dark details. Eyes near-black. Cheeks a slightly deeper amber #F0A02C.
+- orchid pink #EC92E5: the body, a soft pink, not hot pink and not purple. Its shadows go to #C966BF.
+- milk white #FBF3F7: the second material, with soft blush grey shadows.
+- charcoal #2F2D30: small dark details. Eyes near-black. Cheeks a slightly deeper pink #DB6FD0.
 No other colours, including in shadows and reflections. The shape and the prop tell it apart, never a new colour.
 
 BACKGROUND: real transparent background (alpha channel). No floor, no ground shadow, no glow, no halo. Clean
